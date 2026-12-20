@@ -13,8 +13,8 @@ Repositories are created progressively as real projects are built—no empty pla
 | Domain | Repository | Status | Current Focus |
 | :--- | :--- | :--- | :--- |
 | **Portfolio Hub** | [`developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) | Active | Central roadmap & daily engineering log |
-| **Software Development** | [`software-development-projects`](https://github.com/anxhicodes/software-development-projects) | Active | Project #1: Personal Finance Tracker (Python + SQLite) |
-| **Data Science** | `python-data-science` | Planned | Level 1–4 EDA, statistics, & visualization |
+| **Software Development** | [`software-development-projects`](https://github.com/anxhicodes/software-development-projects) | Active | Project #1 Complete (v1.2); Project #2 Planned |
+| **Data Science** | [`python-data-science`](https://github.com/anxhicodes/python-data-science) | Active | Project #1: Exploratory Data Analysis Toolkit (Python) |
 | **Data Engineering** | `data-engineering-projects` | Planned | Level 1–4 ETL/ELT pipelines, SQL, & orchestration |
 | **Machine Learning** | `machine-learning-projects` | Planned | Level 1–4 classical ML, evaluation, & deployment |
 | **Artificial Intelligence** | `artificial-intelligence-projects` | Planned | Level 1–4 LLM apps, RAG, & evaluation |

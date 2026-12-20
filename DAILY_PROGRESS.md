@@ -6,14 +6,31 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Software Development (`software-development-projects`) — Project #1 (`01-personal-finance-tracker`)**:
-   - Add GitHub Actions CI workflow to run the test suite automatically on every push/PR.
-2. **Data Science (`python-data-science`)**:
-   - Initialize repository only after Project #1 reaches full polish (CI workflow).
+1. **Software Development (`software-development-projects`) — Push Pending CI Commit (`02c7cf0`)**:
+   - Refresh local GitHub CLI OAuth scopes with `workflow` permission (`gh auth refresh -h github.com -s workflow`) and push commit `02c7cf0` (`.github/workflows/ci.yml`) to `origin/main`.
+2. **Data Science (`python-data-science`) — Project #1 (`01-exploratory-data-analysis-toolkit`)**:
+   - Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) after `workflow` scope is active, and extend the toolkit with grouped categorical aggregations and multi-dataset comparison summaries.
 
 ---
 
 ## Log Entries
+
+### 2026-12-20 21:12 CET — Project #1 CI Verification & Data Science Repo Initialization (`python-data-science` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Verified local CI commit `02c7cf0` (`.github/workflows/ci.yml`, `tests/__init__.py`); remote push is pending GitHub OAuth `workflow` scope (`gh auth refresh -h github.com -s workflow`).
+  - [`anxhicodes/python-data-science`](https://github.com/anxhicodes/python-data-science) — Created public repository and pushed initial vertical slice for `01-exploratory-data-analysis-toolkit` (`8d4ade9` on `main`).
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map (`python-data-science` marked Active), backlog, and progress log.
+- **What Was Built**:
+  - Initialized `python-data-science` with `.gitignore`, MIT `LICENSE`, root `README.md`, and `01-exploratory-data-analysis-toolkit` (`v0.1.0`).
+  - Implemented modular EDA pipeline in `src/eda_toolkit/`: `models.py` (typed dataclasses and `ValidationError`), `loader.py` (CSV parsing, null-token normalization, dominant-threshold type inference), `cleaner.py` (whitespace trimming, type coercion, sparse-row dropping, deduplication, deterministic imputation, CSV export), `profiler.py` (descriptive stats, quartiles/IQR, Fisher-Pearson skewness, Tukey outlier counts, pairwise Pearson correlation matrix), `quality.py` (10 declarative assertion rules + JSON contract loader), `visualizer.py` (pure-Python SVG histograms, bar charts, and correlation heatmap), `reporter.py` (JSON, Markdown, and self-contained HTML5 dashboard), and `cli.py` (`profile`, `clean`, `validate`, `report`).
+  - Added realistic sample dataset and quality contract in `examples/` (`retail_orders_sample.csv`, `retail_orders_contract.json`) plus comprehensive `unittest` coverage across `tests/`.
+- **Verification**:
+  - `software-development-projects`: ran `python3 -m unittest discover -s 01-personal-finance-tracker/tests -t 01-personal-finance-tracker -v` — **30/30 tests passed** (`0.219s`).
+  - `python-data-science`: ran `python3 -m unittest discover -s 01-exploratory-data-analysis-toolkit/tests -t 01-exploratory-data-analysis-toolkit -v` — **12/12 tests passed** (`0.040s`).
+  - Ran end-to-end CLI smoke test (`report --clean --impute-numeric median`) on `examples/retail_orders_sample.csv` with `examples/retail_orders_contract.json` in a temporary directory — cleaned 15 to 14 rows and passed **9/9** quality checks.
+  - Verified `git status` and content hygiene across repositories (zero `.env`, secret, temporary database, or generated output artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Refresh GitHub CLI `workflow` scope (`gh auth refresh -h github.com -s workflow`), push `02c7cf0` on `software-development-projects`, and add `.github/workflows/ci.yml` plus grouped categorical breakdowns to `01-exploratory-data-analysis-toolkit`.
 
 ### 2026-12-20 20:03 CET — Project #1: JSON Backup Export & Schema-Validated Import (v1.2)
 - **Repositories**:
