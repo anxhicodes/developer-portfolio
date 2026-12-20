@@ -7,15 +7,30 @@ This log records real, verified engineering work completed across the portfolio.
 ## Backlog & Next Priority Tasks
 
 1. **Software Development (`software-development-projects`) — Project #1 (`01-personal-finance-tracker`)**:
-   - Add monthly budget limits per category with overspending alerts in `summary` output and unit tests.
    - Add JSON export/import backup support with input validation and test coverage.
    - Add GitHub Actions CI workflow to run the test suite automatically on every push/PR.
 2. **Data Science (`python-data-science`)**:
-   - Initialize repository only after Project #1 reaches full polish (budget limits + CI + backup export).
+   - Initialize repository only after Project #1 reaches full polish (CI + JSON backup export/import).
 
 ---
 
 ## Log Entries
+
+### 2026-12-20 — Project #1: Monthly Category Budgets & Overspending Alerts (v1.1)
+- **Repositories**:
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Implemented per-category monthly budget limits and overspending alerts in `01-personal-finance-tracker` (committed locally on `main` as `47cbf84`; pending `git push origin main`).
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated backlog and logged daily verification entry.
+- **What Was Built**:
+  - Added `CategoryBudget` and `BudgetStatus` dataclasses plus shared `normalize_category` helper in `models.py`.
+  - Added SQLite `budgets` table (`category`, `limit_cents`, `updated_at`) and repository methods (`set_budget`, `get_budget`, `list_budgets`, `delete_budget`) in `database.py`, with expense-only monthly budget evaluation inside `summarize(month=...)`.
+  - Added validated budget management methods in `service.py` and CLI subcommands (`budget set`, `budget list`, `budget delete`) plus `[OK]` / `[OVER BUDGET]` status lines and `Overspending Alerts` in `summary --month`.
+  - Updated `01-personal-finance-tracker/README.md`, `software-development-projects/README.md`, `pyproject.toml`, and `__init__.py` to v1.1.0.
+- **Verification**:
+  - Ran `PYTHONPATH=src python3 -m unittest discover -s tests -v`: **24/24 tests passed** (`0.101s`).
+  - Ran end-to-end CLI smoke test on a temporary SQLite database verifying `budget set`, `add`, and `summary --month` overspending alert output.
+  - Verified `git status` and repository hygiene (zero `.env`, secret, or local `.db`/`.csv` artifacts staged).
+- **Next Recommended Task**:
+  - Add JSON backup export/import support with schema validation and unit/CLI tests to `01-personal-finance-tracker`.
 
 ### 2026-12-20 — Portfolio Hub & Project #1: Personal Finance Tracker (v1.0)
 - **Repositories**:
