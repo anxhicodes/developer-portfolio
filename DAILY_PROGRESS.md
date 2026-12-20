@@ -17,8 +17,8 @@ This log records real, verified engineering work completed across the portfolio.
 
 ### 2026-12-20 20:03 CET — Project #1: JSON Backup Export & Schema-Validated Import (v1.2)
 - **Repositories**:
-  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Implemented versioned JSON backup export and schema-validated import/restore in `01-personal-finance-tracker` (committed locally on `main` as `1fc5e5e`, 2 commits ahead of `origin/main`; pending `git push origin main`).
-  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated backlog and logged daily verification entry (committed locally on `main`; pending `git push origin main`).
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Implemented versioned JSON backup export and schema-validated import/restore in `01-personal-finance-tracker` (`1fc5e5e` on `main`).
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated backlog and logged daily verification entry.
 - **What Was Built**:
   - Added `BackupTransactionRecord`, `BackupBudgetRecord`, `BackupExportResult`, `BackupImportResult`, and `validate_iso_timestamp` in `models.py`.
   - Added chronological listing (`ascending=True`) and atomic `restore_backup(..., replace=...)` (including `sqlite_sequence` reset on `replace`) in `database.py`.
@@ -34,7 +34,7 @@ This log records real, verified engineering work completed across the portfolio.
 
 ### 2026-12-20 — Project #1: Monthly Category Budgets & Overspending Alerts (v1.1)
 - **Repositories**:
-  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Implemented per-category monthly budget limits and overspending alerts in `01-personal-finance-tracker` (committed locally on `main` as `47cbf84`; pending `git push origin main`).
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Implemented per-category monthly budget limits and overspending alerts in `01-personal-finance-tracker` (`47cbf84` on `main`).
   - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated backlog and logged daily verification entry.
 - **What Was Built**:
   - Added `CategoryBudget` and `BudgetStatus` dataclasses plus shared `normalize_category` helper in `models.py`.
