@@ -15,8 +15,8 @@ Repositories are created progressively as real projects are built—no empty pla
 | **Portfolio Hub** | [`developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) | Active | Central roadmap & daily engineering log |
 | **Software Development** | [`software-development-projects`](https://github.com/anxhicodes/software-development-projects) | Active | Project #1 (v1.2 + CI) & Project #2 (`02-task-management-api` v1.0 + CI) Complete |
 | **Data Science** | [`python-data-science`](https://github.com/anxhicodes/python-data-science) | Active | Project #1 Complete (v1.0 + CI): Exploratory Data Analysis Toolkit |
-| **Data Engineering** | [`data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) | Active | Project #1 Complete (`01-weather-etl-pipeline` v1.0 + CI) |
-| **Machine Learning** | [`machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) | Active | Project #1 Active (`01-customer-churn-predictor` v0.1 + CI) |
+| **Data Engineering** | [`data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) | Active | Project #1 (`01-weather-etl-pipeline` v1.0) Complete; Project #2 (`02-analytics-warehouse-pipeline` v0.1 + CI) Active |
+| **Machine Learning** | [`machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) | Active | Project #1 Complete (`01-customer-churn-predictor` v1.0 + CI) |
 | **Artificial Intelligence** | `artificial-intelligence-projects` | Planned | Level 1–4 LLM apps, RAG, & evaluation |
 | **AI Automation** | `ai-automation-lab` | Planned | Level 1–4 workflow agents & operational tooling |
 

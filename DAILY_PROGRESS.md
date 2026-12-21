@@ -6,14 +6,37 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Level 2 — Machine Learning (`machine-learning-projects`) — Complete Project #1 (`01-customer-churn-predictor` v1.0)**:
-   - Add multi-model comparison (`logistic_regression`, `random_forest`, and `hist_gradient_boosting` / `gradient_boosting` benchmark table), probability threshold optimization (maximizing F1 / business retention cost-benefit), model calibration / Brier score evaluation, and CLI model-comparison report tests.
-2. **Level 3 — Data Engineering (`data-engineering-projects`) — Project #2 (`02-analytics-warehouse-pipeline`)**:
-   - Initialize Bronze/Silver/Gold data modeling pipeline once `01-customer-churn-predictor` reaches v1.0 completion.
+1. **Level 3 — Data Engineering (`data-engineering-projects`) — Complete Project #2 (`02-analytics-warehouse-pipeline` v1.0)**:
+   - Add incremental watermark batch tracking, SCD Type 2 customer dimension history (`silver_customer_history`), analytical mart CSV/JSON export commands, and expanded multi-batch/failure-recovery integration tests.
+2. **Level 3 — Artificial Intelligence (`artificial-intelligence-projects`) — Project #1 (`01-document-rag-assistant`)**:
+   - Initialize repository and initial vertical slice once `02-analytics-warehouse-pipeline` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 22:13 CET — Customer Churn Predictor v1.0 Complete & Analytics Warehouse Pipeline Initialized (`02-analytics-warehouse-pipeline` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) — Completed `01-customer-churn-predictor` v1.0.0 (`013041c` on `main`) with multi-model benchmarking, out-of-fold probability threshold optimization, calibration analysis, and expanded test coverage.
+  - [`anxhicodes/data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) — Initialized Level 3 Project #2 `02-analytics-warehouse-pipeline` v0.1.0 (`69a5f4d` on `main`) with Bronze/Silver/Gold Medallion modeling, automated quality gates, Docker Compose + PostgreSQL 16 setup, and CI jobs.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Completed `01-customer-churn-predictor` (`v1.0.0`) under `machine-learning-projects/01-customer-churn-predictor/`:
+    - `config.py` & `train.py`: Added `gradient_boosting` and `hist_gradient_boosting` classifiers alongside `logistic_regression` and `random_forest`, shared split/CV `compare_models` benchmarking, and `schema_version: 2` `.joblib` artifact bundles.
+    - `evaluate.py`: Added `compute_calibration_summary` (Brier score, log loss, Expected Calibration Error, and probability reliability bins), `optimize_decision_threshold` (`f1`, `cost_benefit` net retention savings, and `youden` objectives evaluated on out-of-fold CV probabilities without holdout leakage), permutation-importance fallback in `extract_top_features`, and `render_comparison_markdown` / `write_comparison_reports`.
+    - `cli.py`: Added `compare` subcommand and `--optimize-threshold`, `--threshold-objective`, `--offer-cost`, and `--churn-loss` options to `train` and `compare`.
+  - Initialized `data-engineering-projects/02-analytics-warehouse-pipeline/` (`v0.1.0`):
+    - `config.py` & `db.py`: Dual SQLite and PostgreSQL 16 (`psycopg` v3) connection manager and Medallion schema DDL (`bronze_*`, `silver_*`, `silver_rejected_records`, `gold_*`, `warehouse_runs`, `warehouse_quality_checks`).
+    - `bronze.py` & `silver.py`: Idempotent SHA-256 `record_hash` CSV feed ingestion (`customers.csv`, `orders.csv`, `order_items.csv`, `refunds.csv`), latest-timestamp customer deduplication, integer-cent monetary parsing, status normalization, referential integrity checks, and invalid/orphan row quarantine into `silver_rejected_records`.
+    - `gold.py`, `quality.py`, `pipeline.py`, & `cli.py`: SQL Gold marts (`gold_daily_revenue`, `gold_customer_ltv`, `gold_category_performance`), 8 automated quality checks including exact Silver-to-Gold net revenue reconciliation, `warehouse_runs` audit tracking, and `init-db`, `run`, `query`, `quality-check`, and `status` CLI commands, plus `Dockerfile`, `docker-compose.yml`, and CI jobs in `.github/workflows/ci.yml`.
+- **Verification**:
+  - `01-customer-churn-predictor`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **10/10 tests passed** (`24.523s`).
+  - Ran `01-customer-churn-predictor` CLI `compare` smoke test on `examples/customer_churn_sample.csv` across all 4 models with `--optimize-threshold --threshold-objective cost_benefit` (`hist_gradient_boosting` selected with `holdout_roc_auc=0.8458`, `brier_score=0.1231`, `net_savings=1750.0`).
+  - `02-analytics-warehouse-pipeline`: ran `python3 -m unittest discover -s tests -t . -v` — **3/3 tests passed** (`0.066s`); `01-weather-etl-pipeline` regression suite — **12/12 tests passed** (`0.085s`).
+  - Ran `02-analytics-warehouse-pipeline` CLI smoke test against a temporary SQLite database verifying `run` (`4` rejected rows quarantined, `8/8` quality checks passed, exact Silver-to-Gold reconciliation `91000` cents) and `query --mart customer_ltv`.
+  - Verified clean `git status` and content hygiene across all repositories (zero `.env`, `.venv`, `.joblib`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Extend `02-analytics-warehouse-pipeline` to v1.0 with incremental watermark loading, SCD Type 2 customer history tracking, Gold mart exports, and expanded failure-recovery tests.
 
 ### 2026-12-21 22:04 CET — Weather ETL Pipeline v1.0 Complete & Customer Churn Predictor Initialized (`01-customer-churn-predictor` v0.1.0)
 - **Repositories**:
