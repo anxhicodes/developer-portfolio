@@ -6,14 +6,36 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Level 2 — Software Development (`software-development-projects`) — Complete Project #2 (`02-task-management-api` v1.0)**:
-   - Add task tags/labels (many-to-many relationship + tag filtering), task comments/activity log endpoints, and bulk status update endpoint with full HTTP integration test coverage.
-2. **Level 2 — Data Engineering (`data-engineering-projects`) — Project #1 (`01-weather-etl-pipeline`)**:
-   - Initialize `data-engineering-projects` once `02-task-management-api` reaches v1.0 completion.
+1. **Level 2 — Data Engineering (`data-engineering-projects`) — Complete Project #1 (`01-weather-etl-pipeline` v1.0)**:
+   - Add Docker Compose + PostgreSQL 16 service setup, CSV/Parquet or JSON analytics export command, historical backfill date-range support (`--start-date` / `--end-date`), and data-freshness / anomaly quality checks with full integration tests.
+2. **Level 2 — Machine Learning (`machine-learning-projects`) — Project #1 (`01-customer-churn-predictor`)**:
+   - Initialize `machine-learning-projects` once `01-weather-etl-pipeline` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 21:02 CET — Task Management API v1.0 Complete & Weather ETL Pipeline Initialized (`01-weather-etl-pipeline` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Completed `02-task-management-api` v1.0.0 (`f7c0027` on `main`) with tags, comments, activity log, and atomic bulk status updates.
+  - [`anxhicodes/data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) — Created public repository and pushed Level 2 Project #1 initial vertical slice `01-weather-etl-pipeline` v0.1.0 (`22bea8b`, `1fc6aeb` on `main`) with Python 3.11–3.13 + PostgreSQL 16 CI workflow.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Completed `02-task-management-api` (`v1.0.0`) under `software-development-projects/02-task-management-api/`:
+    - `models.py` & `migrations.py`: Added `TagORM`, `task_tags` many-to-many table, `TaskCommentORM`, `TaskActivityORM`, and idempotent migration `003_tags_comments_and_activity`.
+    - `schemas.py`, `repository.py`, & `app.py`: Added tag CRUD (`POST/GET/DELETE /api/v1/tags`), inline task tag assignment and `PUT /api/v1/tasks/{task_id}/tags`, `?tag=` filtering, task comments (`POST/GET/DELETE /api/v1/tasks/{task_id}/comments`), immutable task activity history (`GET /api/v1/tasks/{task_id}/activity`), and atomic bulk status transitions (`PATCH /api/v1/tasks/bulk-status`).
+  - Initialized `data-engineering-projects/01-weather-etl-pipeline/` (`v0.1.0`):
+    - `extract.py`: `OpenMeteoClient` with bounded exponential-backoff retries plus deterministic `FileWeatherSource` (`examples/open_meteo_sample.json`).
+    - `transform.py`: ISO-8601 UTC timestamp normalization, physical bounds validation, WMO weather code mapping, `comfort_band` enrichment, and SHA-256 `record_hash` generation.
+    - `load.py`, `pipeline.py`, `logging_utils.py`, & `cli.py`: PostgreSQL (`psycopg` v3) and SQLite repository with `ON CONFLICT DO UPDATE` idempotent upserts, `pipeline_runs` tracking, per-location fault isolation, structured JSON logging, and CLI (`init-db`, `run`, `summary`, `status`), plus `.github/workflows/ci.yml`.
+- **Verification**:
+  - `02-task-management-api`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **9/9 tests passed** (`1.350s`).
+  - `01-personal-finance-tracker`: ran `python3 -m unittest discover -s tests -t . -v` — **30/30 tests passed** (`0.175s`).
+  - `01-weather-etl-pipeline`: ran `python3 -m unittest discover -s tests -t . -v` — **8/8 tests passed** (`0.038s`).
+  - Ran `01-weather-etl-pipeline` CLI smoke test against a temporary SQLite database (`run --input-file examples/open_meteo_sample.json` followed by `summary`) loading 8 observations across `berlin-de` and `tirana-al`.
+  - Verified clean `git status` and content hygiene across all repositories (zero `.env`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Extend `01-weather-etl-pipeline` to v1.0 with Docker Compose + PostgreSQL 16 service setup, historical backfill date-range support, analytics export, and data-freshness quality checks.
 
 ### 2026-12-21 20:55 CET — CI Workflows Pushed & Project #2 Initialized (`02-task-management-api` v0.1.0)
 - **Repositories**:
