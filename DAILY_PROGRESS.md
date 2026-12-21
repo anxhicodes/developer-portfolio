@@ -6,14 +6,33 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Software Development (`software-development-projects`) — Push Pending CI Commit (`02c7cf0`)**:
-   - Refresh local GitHub CLI OAuth scopes with `workflow` permission (`gh auth refresh -h github.com -s workflow`) and push commit `02c7cf0` (`.github/workflows/ci.yml`) to `origin/main`.
-2. **Data Science (`python-data-science`) — Project #1 (`01-exploratory-data-analysis-toolkit`)**:
-   - Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) after `workflow` scope is active, and extend the toolkit with grouped categorical aggregations and multi-dataset comparison summaries.
+1. **GitHub Actions CI Push (`software-development-projects` & `python-data-science`)**:
+   - Refresh local GitHub CLI OAuth scopes with `workflow` permission (`gh auth refresh -h github.com -s workflow`) and push local CI commits `02c7cf0` (`software-development-projects`) and `bbef77f` (`python-data-science`) to `origin/main`.
+2. **Level 2 — Software Development (`software-development-projects`) — Project #2 (`02-task-management-api`)**:
+   - Initialize `02-task-management-api` (FastAPI + PostgreSQL REST API with Pydantic validation, migrations, Docker Compose setup, and integration tests) once `02c7cf0` is pushed to `origin/main`.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 20:47 CET — Project #1 Complete: Grouped Aggregations, Dataset Comparison & CI (`python-data-science` v1.0.0)
+- **Repositories**:
+  - [`anxhicodes/python-data-science`](https://github.com/anxhicodes/python-data-science) — Completed `01-exploratory-data-analysis-toolkit` v1.0.0 and pushed feature release `c13b316` to `origin/main`; committed `.github/workflows/ci.yml` locally as `bbef77f` (pending `workflow` OAuth scope to push).
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Verified local test suite (`02c7cf0` still pending `workflow` OAuth scope to push).
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map (`python-data-science` marked Project #1 Complete v1.0), backlog, and daily progress log.
+- **What Was Built**:
+  - Added grouped categorical aggregation models (`GroupNumericMetrics`, `GroupBucket`, `GroupedAggregationReport`) in `models.py` and `aggregate_by_group` in `profiler.py` with metric filtering, missing-key handling, and validation.
+  - Added multi-dataset comparison module (`comparator.py`) with `SchemaChange`, `NumericComparison`, `CategoricalComparison`, and `DatasetComparisonReport` tracking column additions/removals/type changes, row & completeness deltas, numeric distribution shifts, and categorical mode/category drift.
+  - Extended `reporter.py` (`profile_to_dict`, `write_json_report`, `render_markdown_report`, `render_html_report`) with grouped aggregation tables and SVG bar charts, plus `comparison_to_dict`, `write_comparison_json`, `render_comparison_markdown`, and `render_comparison_html`.
+  - Extended `cli.py` with `groupby` and `compare` subcommands and `--group-by` / `--metrics` flags on `profile` and `report`.
+  - Added unit and CLI tests (`test_comparator.py`, expanded `test_profiler.py`, `test_visualizer_reporter.py`, and `test_cli.py`), bumped package version to `1.0.0`, updated documentation, and added `.github/workflows/ci.yml` (Python 3.11–3.13 matrix).
+- **Verification**:
+  - `python-data-science`: ran `python3 -m unittest discover -s 01-exploratory-data-analysis-toolkit/tests -t 01-exploratory-data-analysis-toolkit -v` — **15/15 tests passed** (`0.112s`).
+  - `software-development-projects`: ran `python3 -m unittest discover -s 01-personal-finance-tracker/tests -t 01-personal-finance-tracker -v` — **30/30 tests passed** (`0.331s`).
+  - Ran end-to-end CLI smoke test in a temporary directory for `report --clean --impute-numeric median --group-by category --group-by region` (14 cleaned rows, **9/9** quality checks passed) and `compare` between raw and cleaned CSVs (`+1.67%` completeness).
+  - Verified clean `git status` and content hygiene across repositories (zero `.env`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Run `gh auth refresh -h github.com -s workflow` to enable GitHub Actions workflow pushes, push `02c7cf0` (`software-development-projects`) and `bbef77f` (`python-data-science`), and begin Level 2 Project #2 (`02-task-management-api`).
 
 ### 2026-12-20 21:12 CET — Project #1 CI Verification & Data Science Repo Initialization (`python-data-science` v0.1.0)
 - **Repositories**:
