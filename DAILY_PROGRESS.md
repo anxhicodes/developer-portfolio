@@ -6,14 +6,33 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **GitHub Actions CI Push (`software-development-projects` & `python-data-science`)**:
-   - Refresh local GitHub CLI OAuth scopes with `workflow` permission (`gh auth refresh -h github.com -s workflow`) and push local CI commits `02c7cf0` (`software-development-projects`) and `bbef77f` (`python-data-science`) to `origin/main`.
-2. **Level 2 — Software Development (`software-development-projects`) — Project #2 (`02-task-management-api`)**:
-   - Initialize `02-task-management-api` (FastAPI + PostgreSQL REST API with Pydantic validation, migrations, Docker Compose setup, and integration tests) once `02c7cf0` is pushed to `origin/main`.
+1. **Level 2 — Software Development (`software-development-projects`) — Complete Project #2 (`02-task-management-api` v1.0)**:
+   - Add task tags/labels (many-to-many relationship + tag filtering), task comments/activity log endpoints, and bulk status update endpoint with full HTTP integration test coverage.
+2. **Level 2 — Data Engineering (`data-engineering-projects`) — Project #1 (`01-weather-etl-pipeline`)**:
+   - Initialize `data-engineering-projects` once `02-task-management-api` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 20:55 CET — CI Workflows Pushed & Project #2 Initialized (`02-task-management-api` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Pushed CI workflow `02c7cf0` and implemented + pushed Level 2 Project #2 initial vertical slice `02-task-management-api` v0.1.0 (`f035784` on `main`), including a PostgreSQL 16 service container CI job.
+  - [`anxhicodes/python-data-science`](https://github.com/anxhicodes/python-data-science) — Pushed CI workflow `bbef77f` to `origin/main` (completing `01-exploratory-data-analysis-toolkit` v1.0.0 + CI).
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Pushed GitHub Actions CI workflows for both `01-personal-finance-tracker` (`02c7cf0`) and `01-exploratory-data-analysis-toolkit` (`bbef77f`) after enabling GitHub `workflow` scope.
+  - Built `02-task-management-api` (`v0.1.0`) under `software-development-projects/02-task-management-api/`:
+    - `config.py` & `database.py`: environment-driven `Settings`, `postgresql://` -> `postgresql+psycopg://` URL normalization, SQLAlchemy 2.0 engine/session factory, and SQLite foreign-key enforcement.
+    - `models.py` & `migrations.py`: `ProjectORM`, `TaskORM`, and `SchemaMigrationORM` models plus ordered, idempotent migration runner (`001_initial_projects_and_tasks`, `002_composite_task_indexes`) and CLI (`python -m task_api.migrations`).
+    - `schemas.py` & `repository.py`: Pydantic v2 validation schemas and transactional repository supporting case-insensitive project uniqueness (`409`), archive filtering, cascading project deletion, automatic `completed_at` lifecycle management, overdue/keyword filtering, pagination, and `/api/v1/tasks/stats`.
+    - `app.py`, `asgi.py`, `Dockerfile`, `docker-compose.yml`, `.env.example`, and `README.md`, plus GitHub Actions CI job with `postgres:16-alpine`.
+- **Verification**:
+  - `02-task-management-api`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **6/6 tests passed** (`0.698s`).
+  - Verified `python -m task_api.migrations` CLI idempotency against a temporary database (`Applied 2 migration(s)` followed by `Database schema is up to date.`).
+  - Verified `git status` and `git ls-files --others --exclude-standard` hygiene (`.venv/`, `.env`, and `.db` excluded; zero secrets or temporary files tracked).
+- **Next Recommended Task**:
+  - Extend `02-task-management-api` to v1.0 with task tags/labels, task comments/activity history, and bulk status transitions with HTTP integration tests.
 
 ### 2026-12-21 20:47 CET — Project #1 Complete: Grouped Aggregations, Dataset Comparison & CI (`python-data-science` v1.0.0)
 - **Repositories**:
