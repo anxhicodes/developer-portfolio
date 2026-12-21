@@ -6,14 +6,36 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Level 3 — Retrieval & RAG (`artificial-intelligence-projects`) — Complete Project #1 (`01-document-rag-assistant` v1.0)**:
-   - Add multi-hop query decomposition / reciprocal rank fusion (RRF), metadata & section filtering, optional HTTP chat completion synthesis adapter with citation verification, and expanded retrieval evaluation benchmarks.
-2. **Level 4 — Capstone (`ai-automation-lab`) — Project #1 (`01-automated-code-and-data-ops-agent`)**:
-   - Initialize repository and initial vertical slice once `01-document-rag-assistant` reaches v1.0 completion.
+1. **Level 4 — Capstone (`ai-automation-lab`) — Complete Project #1 (`01-automated-code-and-data-ops-agent` v1.0)**:
+   - Add retry/backoff policies and parallel branch execution in `WorkflowEngine`, expand operational tools (`lint_python_style`, `diff_csv_snapshots`, `verify_sql_schema`), add JSON Schema export for workflow specifications, and expand failure-injection & integration test coverage.
+2. **Portfolio Cross-Repo Polish & Capstone Showcase**:
+   - Verify all GitHub Actions CI badges and cross-repository links once `01-automated-code-and-data-ops-agent` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 23:03 CET — Document RAG Assistant v1.0 Complete & Operations Workflow Engine Initialized (`01-automated-code-and-data-ops-agent` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) — Completed `01-document-rag-assistant` v1.0.0 (`6f16ee4` on `main`) with Reciprocal Rank Fusion (RRF), multi-hop query decomposition, frontmatter/JSON metadata & section filtering, HTTP chat synthesis adapter with citation verification, and expanded benchmark coverage.
+  - [`anxhicodes/ai-automation-lab`](https://github.com/anxhicodes/ai-automation-lab) — Created public repository and pushed Level 4 Project #1 initial vertical slice `01-automated-code-and-data-ops-agent` v0.1.0 (`bcad40c` on `main`) with Python 3.11–3.13 GitHub Actions CI.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Completed `01-document-rag-assistant` (`v1.0.0`) under `artificial-intelligence-projects/01-document-rag-assistant/`:
+    - `chunker.py` & `store.py`: Added YAML-style frontmatter and JSON metadata extraction (`metadata_json` column with schema migration), `section_filter` and `metadata_filter` (`KEY=VALUE`), Reciprocal Rank Fusion (`retrieval_mode="rrf"`, `rrf_k=60`), and `decompose_query` + `search_multi_hop` cross-document RRF fusion.
+    - `generator.py`: Added `verify_citations` / `CitationVerificationResult` auditing inline `[n]` markers and sentence grounding, plus `HttpChatSynthesizer` (OpenAI-compatible HTTP endpoint with timeout, environment API key lookup, and automatic `extractive_fallback` on errors or unverified citations).
+    - `eval.py`, `cli.py`, & `examples/eval_queries.json`: Expanded benchmark to 8 queries (including multi-hop, metadata-filtered, section-filtered, and out-of-scope abstention), added `citation_verification_rate`, `render_eval_markdown`, `--format markdown`, and `compare` CLI subcommand.
+  - Initialized `ai-automation-lab/01-automated-code-and-data-ops-agent/` (`v0.1.0`):
+    - `models.py` & `guardrails.py`: Built `PolicyGuard` enforcing strict workspace path confinement (`resolve_confined_path` rejecting traversal and `.env`/`.pem`/`.key`/`secrets/` targets), command allowlisting with shell-metacharacter blocking (`validate_command_tokens`), and explicit approval gates for high-risk actions.
+    - `tools.py`: Implemented `ToolRegistry` with parameter validation and 5 operational tools (`inspect_repo`, `validate_csv_dataset`, `check_code_hygiene`, `run_python_tests`, `write_json_report`).
+    - `engine.py`, `reporter.py`, & `cli.py`: Implemented topological DAG validation (`validate_workflow_dag`), `WorkflowEngine` execution with upstream failure skipping, SHA-256 `audit_hash` SQLite ledger (`AuditStore`), JSON/Markdown reporting, `validate`/`run`/`history` CLI subcommands, `examples/repo_and_data_ops.json`, and `.github/workflows/ci.yml`.
+- **Verification**:
+  - `01-document-rag-assistant`: ran `python3 -m unittest discover -s tests -t . -v` — **10/10 tests passed** (`0.276s`).
+  - Ran `01-document-rag-assistant` CLI `compare` smoke test against `examples/eval_queries.json` (`8` queries): both `weighted` and `rrf` modes achieved `mean_recall_at_k=1.0`, `mrr=1.0`, `mean_ndcg_at_k=1.0`, `mean_citation_precision=1.0`, and `citation_verification_rate=1.0`.
+  - `01-automated-code-and-data-ops-agent`: ran `python3 -m unittest discover -s tests -t . -v` — **7/7 tests passed** (`0.432s`), plus `run --workflow examples/repo_and_data_ops.json --dry-run --format markdown` smoke test (`5/5` steps succeeded).
+  - Verified clean `git status` and content hygiene across all repositories (zero `.env`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Extend `01-automated-code-and-data-ops-agent` to v1.0 with retry/backoff policies, parallel step execution, additional code/data validation tools, and expanded failure-injection tests.
 
 ### 2026-12-21 22:38 CET — Analytics Warehouse Pipeline v1.0 Complete & Document RAG Assistant Initialized (`01-document-rag-assistant` v0.1.0)
 - **Repositories**:
