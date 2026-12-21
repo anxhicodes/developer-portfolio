@@ -10,15 +10,15 @@ Every project in this portfolio is built to real-world standards: clean modular 
 
 Repositories are created progressively as real projects are built—no empty placeholders.
 
-| Domain | Repository | Status | Current Focus |
-| :--- | :--- | :--- | :--- |
-| **Portfolio Hub** | [`developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) | Active | Central roadmap & daily engineering log |
-| **Software Development** | [`software-development-projects`](https://github.com/anxhicodes/software-development-projects) | Active | Project #1 (v1.2 + CI) & Project #2 (`02-task-management-api` v1.0 + CI) Complete |
-| **Data Science** | [`python-data-science`](https://github.com/anxhicodes/python-data-science) | Active | Project #1 Complete (v1.0 + CI): Exploratory Data Analysis Toolkit |
-| **Data Engineering** | [`data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) | Active | Project #1 (`01-weather-etl-pipeline` v1.0) & Project #2 (`02-analytics-warehouse-pipeline` v1.0 + CI) Complete |
-| **Machine Learning** | [`machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) | Active | Project #1 Complete (`01-customer-churn-predictor` v1.0 + CI) |
-| **Artificial Intelligence** | [`artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) | Active | Project #1 Complete (`01-document-rag-assistant` v1.0 + CI) |
-| **AI Automation** | [`ai-automation-lab`](https://github.com/anxhicodes/ai-automation-lab) | Active | Project #1 (`01-automated-code-and-data-ops-agent` v0.1 + CI) Active |
+| Domain | Repository | Status | CI | Current Focus |
+| :--- | :--- | :--- | :--- | :--- |
+| **Portfolio Hub** | [`developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) | Active | — | Central roadmap & daily engineering log |
+| **Software Development** | [`software-development-projects`](https://github.com/anxhicodes/software-development-projects) | Complete | [![CI](https://github.com/anxhicodes/software-development-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/software-development-projects/actions/workflows/ci.yml) | Project #1 (v1.2 + CI) & Project #2 (`02-task-management-api` v1.0 + CI) Complete |
+| **Data Science** | [`python-data-science`](https://github.com/anxhicodes/python-data-science) | Complete | [![CI](https://github.com/anxhicodes/python-data-science/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/python-data-science/actions/workflows/ci.yml) | Project #1 Complete (`01-exploratory-data-analysis-toolkit` v1.0 + CI) |
+| **Data Engineering** | [`data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) | Complete | [![CI](https://github.com/anxhicodes/data-engineering-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/data-engineering-projects/actions/workflows/ci.yml) | Project #1 (`01-weather-etl-pipeline` v1.0 + CI) & Project #2 (`02-analytics-warehouse-pipeline` v1.0 + CI) Complete |
+| **Machine Learning** | [`machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) | Complete | [![CI](https://github.com/anxhicodes/machine-learning-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/machine-learning-projects/actions/workflows/ci.yml) | Project #1 Complete (`01-customer-churn-predictor` v1.0 + CI) |
+| **Artificial Intelligence** | [`artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) | Complete | [![CI](https://github.com/anxhicodes/artificial-intelligence-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/artificial-intelligence-projects/actions/workflows/ci.yml) | Project #1 Complete (`01-document-rag-assistant` v1.0 + CI) |
+| **AI Automation** | [`ai-automation-lab`](https://github.com/anxhicodes/ai-automation-lab) | Complete | [![CI](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml) | Project #1 Complete (`01-automated-code-and-data-ops-agent` v1.0 + CI) |
 
 ---
 
