@@ -6,14 +6,36 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Level 3 — Data Engineering (`data-engineering-projects`) — Complete Project #2 (`02-analytics-warehouse-pipeline` v1.0)**:
-   - Add incremental watermark batch tracking, SCD Type 2 customer dimension history (`silver_customer_history`), analytical mart CSV/JSON export commands, and expanded multi-batch/failure-recovery integration tests.
-2. **Level 3 — Artificial Intelligence (`artificial-intelligence-projects`) — Project #1 (`01-document-rag-assistant`)**:
-   - Initialize repository and initial vertical slice once `02-analytics-warehouse-pipeline` reaches v1.0 completion.
+1. **Level 3 — Retrieval & RAG (`artificial-intelligence-projects`) — Complete Project #1 (`01-document-rag-assistant` v1.0)**:
+   - Add multi-hop query decomposition / reciprocal rank fusion (RRF), metadata & section filtering, optional HTTP chat completion synthesis adapter with citation verification, and expanded retrieval evaluation benchmarks.
+2. **Level 4 — Capstone (`ai-automation-lab`) — Project #1 (`01-automated-code-and-data-ops-agent`)**:
+   - Initialize repository and initial vertical slice once `01-document-rag-assistant` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 22:38 CET — Analytics Warehouse Pipeline v1.0 Complete & Document RAG Assistant Initialized (`01-document-rag-assistant` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) — Completed `02-analytics-warehouse-pipeline` v1.0.0 (`7a1d0ea` on `main`) with incremental watermark batch tracking, SCD Type 2 customer history, Gold/audit CSV & JSON exports, and failure-recovery tests.
+  - [`anxhicodes/artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) — Created public repository and pushed Level 3 Project #1 initial vertical slice `01-document-rag-assistant` v0.1.0 (`eed190c` on `main`) with Python 3.11–3.13 GitHub Actions CI.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Completed `02-analytics-warehouse-pipeline` (`v1.0.0`) under `data-engineering-projects/02-analytics-warehouse-pipeline/`:
+    - `db.py` & `silver.py`: Added `warehouse_watermarks` monotonic batch tracking, `silver_customer_history` Slowly Changing Dimension Type 2 versioning (`valid_from`, `valid_to`, `is_current`, `attribute_hash`), out-of-order timestamp protection, and `--full-refresh` rebuild mode.
+    - `pipeline.py` & `quality.py`: Added watermark snapshotting and rollback on Silver/Gold/quality failures, plus `silver_customer_history_current_sync` and `warehouse_watermarks_tracked` checks (10 quality checks total).
+    - `export.py` & `cli.py`: Added `export` CLI subcommand (`--mart`, `--format csv|json`, `--output`) and `query`/`status` support for `customer_history` and `watermarks`.
+  - Initialized `artificial-intelligence-projects/01-document-rag-assistant/` (`v0.1.0`):
+    - `chunker.py` & `embeddings.py`: Implemented recursive `.md`/`.txt`/`.json` loader with SHA-256 `content_hash`, heading-aware overlapping chunker with exact character offsets, deterministic `HybridHashEmbedder` (unigrams, bigrams, char 3-grams), and query-normalized `BM25Scorer`.
+    - `store.py`, `generator.py`, & `eval.py`: Built SQLite-backed `VectorStore` with incremental hash-based re-indexing and weighted hybrid search, `ExtractiveSynthesizer` with inline `[n]` citation lineage and low-score abstention, and `evaluate_retrieval` benchmark harness (`Recall@k`, `MRR`, `NDCG@k`, `Citation Precision`, `Keyword Hit Rate`).
+    - `cli.py`, `examples/corpus/`, `examples/eval_queries.json`, `README.md`, and `.github/workflows/ci.yml` (`index`, `ask`, `eval`, `stats`).
+- **Verification**:
+  - `02-analytics-warehouse-pipeline`: ran `python3 -m unittest discover -s tests -t . -v` — **6/6 tests passed** (`0.218s`); `01-weather-etl-pipeline` regression suite — **12/12 tests passed** (`0.089s`).
+  - `01-document-rag-assistant`: ran `python3 -m unittest discover -s tests -t . -v` — **7/7 tests passed** (`0.082s`).
+  - Ran `01-document-rag-assistant` retrieval evaluation against `examples/eval_queries.json` (`top_k=4`): `mean_recall_at_k=1.0`, `mrr=1.0`, `mean_ndcg_at_k=1.0`, `mean_citation_precision=1.0`, `mean_keyword_hit_rate=1.0`, `grounded_rate=0.8` (4/4 in-scope queries grounded and cited; out-of-scope query cleanly abstained).
+  - Verified clean `git status` and content hygiene across all repositories (zero `.env`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Extend `01-document-rag-assistant` to v1.0 with Reciprocal Rank Fusion (RRF), metadata filtering, remote synthesis provider support, and expanded retrieval evaluation tests.
 
 ### 2026-12-21 22:13 CET — Customer Churn Predictor v1.0 Complete & Analytics Warehouse Pipeline Initialized (`02-analytics-warehouse-pipeline` v0.1.0)
 - **Repositories**:
