@@ -6,14 +6,38 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Level 2 — Data Engineering (`data-engineering-projects`) — Complete Project #1 (`01-weather-etl-pipeline` v1.0)**:
-   - Add Docker Compose + PostgreSQL 16 service setup, CSV/Parquet or JSON analytics export command, historical backfill date-range support (`--start-date` / `--end-date`), and data-freshness / anomaly quality checks with full integration tests.
-2. **Level 2 — Machine Learning (`machine-learning-projects`) — Project #1 (`01-customer-churn-predictor`)**:
-   - Initialize `machine-learning-projects` once `01-weather-etl-pipeline` reaches v1.0 completion.
+1. **Level 2 — Machine Learning (`machine-learning-projects`) — Complete Project #1 (`01-customer-churn-predictor` v1.0)**:
+   - Add multi-model comparison (`logistic_regression`, `random_forest`, and `hist_gradient_boosting` / `gradient_boosting` benchmark table), probability threshold optimization (maximizing F1 / business retention cost-benefit), model calibration / Brier score evaluation, and CLI model-comparison report tests.
+2. **Level 3 — Data Engineering (`data-engineering-projects`) — Project #2 (`02-analytics-warehouse-pipeline`)**:
+   - Initialize Bronze/Silver/Gold data modeling pipeline once `01-customer-churn-predictor` reaches v1.0 completion.
 
 ---
 
 ## Log Entries
+
+### 2026-12-21 22:04 CET — Weather ETL Pipeline v1.0 Complete & Customer Churn Predictor Initialized (`01-customer-churn-predictor` v0.1.0)
+- **Repositories**:
+  - [`anxhicodes/data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) — Completed `01-weather-etl-pipeline` v1.0.0 (`005faf8` on `main`) with historical date-range backfill, CSV/JSON analytics export, automated data-quality checks, and Docker Compose + PostgreSQL 16 setup.
+  - [`anxhicodes/machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) — Created public repository and pushed Level 2 Project #1 initial vertical slice `01-customer-churn-predictor` v0.1.0 (`88c29dc` on `main`) with Python 3.11–3.13 GitHub Actions CI.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map, backlog, and progress log.
+- **What Was Built**:
+  - Completed `01-weather-etl-pipeline` (`v1.0.0`) under `data-engineering-projects/01-weather-etl-pipeline/`:
+    - `config.py`, `extract.py`, `pipeline.py`, & `cli.py`: Added `validate_date_range` and `--start-date` / `--end-date` historical backfill support targeting Open-Meteo's `/v1/archive` endpoint and date-filtered local JSON fixtures.
+    - `export.py` & `load.py`: Added `export` CLI subcommand and `export_analytics` supporting UTF-8 CSV and structured JSON exports across `daily` aggregations (`avg_humidity_pct`, `max_wind_speed_kmh` added) and `hourly` observations.
+    - `quality.py` & `models.py`: Added `quality-check` CLI subcommand, `quality_checks` audit table, and automated checks for non-empty dataset coverage, data freshness (`--max-age-hours`), hourly continuity gaps, temperature step-change anomalies (`--max-temp-jump`), extreme weather spikes, and SHA-256 `record_hash` integrity.
+    - `Dockerfile` & `docker-compose.yml`: Added non-root Python 3.13 container image and health-checked PostgreSQL 16 Compose stack.
+  - Initialized `machine-learning-projects/01-customer-churn-predictor/` (`v0.1.0`):
+    - `config.py` & `data.py`: Added strict schema validation, binary churn target normalization, and deterministic synthetic SaaS/telecom dataset generation (`examples/customer_churn_sample.csv`, 360 rows).
+    - `features.py`: Built leak-free `ChurnFeatureEngineer` (`avg_monthly_spend`, `charge_delta_ratio`, `tickets_per_tenure_month`, `is_short_tenure`, `autopay_flag`, `engagement_risk_score`) inside a `scikit-learn` `ColumnTransformer` pipeline.
+    - `train.py`, `evaluate.py`, `predict.py`, & `cli.py`: Implemented `logistic_regression` and `random_forest` training with `StratifiedKFold` cross-validation, holdout evaluation (`accuracy`, `precision`, `recall`, `f1`, `roc_auc`, `pr_auc`, confusion matrix, top feature weights/importances), `.joblib` artifact bundling, JSON/Markdown reporting, and batch/single-record risk-tier inference (`generate-sample`, `train`, `predict`), plus `.github/workflows/ci.yml`.
+- **Verification**:
+  - `01-weather-etl-pipeline`: ran `python3 -m unittest discover -s tests -t . -v` — **12/12 tests passed** (`0.105s`).
+  - Ran `01-weather-etl-pipeline` CLI smoke test against a temporary SQLite database verifying `run --start-date 2026-12-21 --end-date 2026-12-21` (8 observations loaded), `export --format csv --dataset daily` (2 rows), and `quality-check` (all 11 checks passed).
+  - `01-customer-churn-predictor`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **7/7 tests passed** (`2.758s`).
+  - Ran `01-customer-churn-predictor` CLI smoke test on `examples/customer_churn_sample.csv` using `random_forest` (`cv_roc_auc=0.8682 ± 0.0364`, holdout `roc_auc=0.8375`, `accuracy=0.8611`) and single-record prediction (`churn_probability=0.9014`, `risk_tier=high`).
+  - Verified clean `git status` and content hygiene across all repositories (zero `.env`, `.venv`, `.joblib`, secret, temporary database, or generated artifacts staged or tracked).
+- **Next Recommended Task**:
+  - Extend `01-customer-churn-predictor` to v1.0 with multi-model benchmarking, threshold optimization, probability calibration evaluation, and comparison report tests.
 
 ### 2026-12-21 21:02 CET — Task Management API v1.0 Complete & Weather ETL Pipeline Initialized (`01-weather-etl-pipeline` v0.1.0)
 - **Repositories**:
