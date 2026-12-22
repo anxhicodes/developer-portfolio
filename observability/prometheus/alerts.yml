@@ -72,3 +72,45 @@ groups:
         annotations:
           summary: Document RAG Assistant p95 latency exceeds 750ms
           description: The 95th percentile HTTP request duration for document-rag-assistant has exceeded 750ms for 3 minutes.
+
+  - name: task-management-api-serving
+    rules:
+      - alert: TaskManagementApiDown
+        expr: up{job="task-management-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: 02-task-management-api
+        annotations:
+          summary: Task Management API target is unreachable
+          description: Prometheus has not been able to scrape /metrics from task-management-api for over 1 minute.
+
+      - alert: TaskApiHighServerErrorRate
+        expr: increase(task_api_errors_total{kind="server"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: 02-task-management-api
+        annotations:
+          summary: Server 5xx errors detected on Task Management API
+          description: One or more 5xx server errors occurred in task-management-api over the last 5 minutes.
+
+      - alert: TaskApiHighClientErrorRate
+        expr: increase(task_api_errors_total{kind="client"}[5m]) > 25
+        for: 2m
+        labels:
+          severity: warning
+          service: 02-task-management-api
+        annotations:
+          summary: Elevated 4xx client error rate on Task Management API
+          description: More than 25 4xx client errors occurred in task-management-api over the last 5 minutes.
+
+      - alert: TaskApiHighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(task_api_request_duration_ms_bucket[5m])) by (le)) > 300
+        for: 3m
+        labels:
+          severity: warning
+          service: 02-task-management-api
+        annotations:
+          summary: Task Management API p95 latency exceeds 300ms
+          description: The 95th percentile HTTP request duration for task-management-api has exceeded 300ms for 3 minutes.

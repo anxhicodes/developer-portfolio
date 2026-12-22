@@ -9,11 +9,31 @@ This log records real, verified engineering work completed across the portfolio.
 1. **Cross-Portfolio Maintenance**:
    - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories and the `developer-portfolio` observability suite.
 2. **Optional Portfolio Enhancements**:
-   - Expand `observability/` dashboards and Prometheus scrape targets to include `02-task-management-api` (`/metrics`) alongside the ML and AI serving endpoints, or explore new Level 4 capstone projects.
+   - Add an `ai-automation-lab` execution & triage metrics exporter (`01-automated-code-and-data-ops-agent` / `02-data-pipeline-incident-triage`) or explore new Level 4 capstone projects.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 20:45 CET — Task Management API Grafana Dashboard, Prometheus Alerts & 5-Service Compose Integration (`developer-portfolio`)
+- **Repositories**:
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Integrated `02-task-management-api` (`task-api:8000/metrics`) into `observability/` (Prometheus scrape configs, 4 alert rules, 12-panel Grafana dashboard `task-management-api-overview`, 5-service `docker-compose.full.yml`, updated `validate.py`, `smoke_test.py`, `tests/`, and `.github/workflows/ci.yml`), plus updated `.gitignore` (`!.env.example`) and `DAILY_PROGRESS.md`.
+- **What Was Built**:
+  - `observability/prometheus/`:
+    - `prometheus.yml` & `prometheus.host.yml`: Added `task-management-api` `10s` `/metrics` scrape targets (`task-api:8000` in Docker network and `host.docker.internal:8003` for host-exposed services).
+    - `alerts.yml`: Added `task-management-api-serving` alert group with 4 rules (`TaskManagementApiDown`, `TaskApiHighServerErrorRate`, `TaskApiHighClientErrorRate`, `TaskApiHighP95Latency`).
+  - `observability/grafana/`:
+    - `dashboards/task-management-api.json`: Built a 12-panel Grafana dashboard (`task-management-api-overview`, `schemaVersion: 39`) tracking service status, uptime, active projects, overdue tasks, tags, comments, per-route HTTP request rates, `histogram_quantile` p50/p95 latencies, 4xx/5xx error rates, task workflow status counts, and archive-state trends.
+    - `provisioning/dashboards/dashboards.yml`: Updated the dashboard folder name to `Portfolio Services` (`portfolio-services`) to organize both `ml-ai-serving-overview` and `task-management-api-overview`.
+  - `observability/docker-compose.full.yml`, `.env.example`, `README.md`, & `../.gitignore`: Wired `task-api` (`8003:8000`, `/health` check, SQLite default) into the 5-service Compose stack, added `TASK_API_PORT=8003` / `TASK_API_ENV=production` defaults, updated architecture docs, and tracked `.env.example` via `!.env.example` in `.gitignore`.
+  - `observability/validate.py`, `observability/smoke_test.py`, `observability/tests/`, & `.github/workflows/ci.yml`: Added `KNOWN_TASK_API_METRICS` (11 metrics), multi-dashboard validation, `exercise_task_api` live CRUD + `/metrics` smoke checks, live `ApiMetricsRegistry` contract testing against `software-development-projects/02-task-management-api/src/task_api/metrics.py`, 5-service stub orchestration tests, and `anxhicodes/software-development-projects` checkout in CI.
+- **Verification**:
+  - `developer-portfolio/observability`: ran `python3 observability/validate.py` (`status=ok`, `prometheus_jobs=4`, `prometheus_host_jobs=4`, `alert_metrics_checked=11`, `dashboards_checked=2`, `dashboard_metrics_checked=40`).
+  - `developer-portfolio/observability`: ran `python3 -m unittest discover -s observability/tests -t observability -v` — **11/11 tests passed** (`1.406s`), including live `InferenceMetricsRegistry`, `RagMetricsRegistry`, and `ApiMetricsRegistry` contract verification and 5-service HTTP stub smoke orchestration.
+  - `02-task-management-api`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **11/11 tests passed** (`1.212s`).
+  - Verified `python3 observability/smoke_test.py --help` CLI options and clean `git status` / content hygiene across repositories (zero `.env`, secret, `.db`, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Monitor the 5-service `compose-smoke-test` GitHub Actions workflow on `anxhicodes/developer-portfolio` or add Prometheus `/metrics` instrumentation to `ai-automation-lab`.
 
 ### 2026-12-22 08:38 CET — Task API Observability & Python 3.11–3.13 Matrix + Compose CI Smoke Tests (`02-task-management-api` v1.1.0 & `developer-portfolio`)
 - **Repositories**:

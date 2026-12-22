@@ -78,9 +78,39 @@ KNOWN_RAG_METRICS = frozenset(
     }
 )
 
-KNOWN_METRICS = KNOWN_CHURN_METRICS | KNOWN_RAG_METRICS | frozenset({"up"})
+KNOWN_TASK_API_METRICS = frozenset(
+    {
+        "task_api_uptime_seconds",
+        "task_api_http_requests_total",
+        "task_api_request_duration_ms_bucket",
+        "task_api_request_duration_ms_sum",
+        "task_api_request_duration_ms_count",
+        "task_api_errors_total",
+        "task_api_projects_total",
+        "task_api_tasks_total",
+        "task_api_overdue_tasks",
+        "task_api_tags_total",
+        "task_api_comments_total",
+    }
+)
 
-_METRIC_NAME_RE = re.compile(r"\b(?:churn|rag)_[a-z0-9_]+\b|\bup\b")
+KNOWN_METRICS = (
+    KNOWN_CHURN_METRICS | KNOWN_RAG_METRICS | KNOWN_TASK_API_METRICS | frozenset({"up"})
+)
+
+REQUIRED_SCRAPE_JOBS: tuple[str, ...] = (
+    "prometheus",
+    "churn-predictor",
+    "document-rag-assistant",
+    "task-management-api",
+)
+
+REQUIRED_DASHBOARDS: tuple[str, ...] = (
+    "ml-ai-serving.json",
+    "task-management-api.json",
+)
+
+_METRIC_NAME_RE = re.compile(r"\b(?:churn|rag|task_api)_[a-z0-9_]+\b|\bup\b")
 _BRACKET_PAIRS = {"(": ")", "[": "]", "{": "}"}
 
 
@@ -141,7 +171,7 @@ def validate_prometheus_config(path: Path) -> dict[str, Any]:
         for job in config["scrape_configs"]
         if isinstance(job, dict) and job.get("job_name")
     }
-    for required_job in ("prometheus", "churn-predictor", "document-rag-assistant"):
+    for required_job in REQUIRED_SCRAPE_JOBS:
         if required_job not in jobs:
             raise ValueError(f"Missing scrape job '{required_job}' in {path}.")
         static_configs = jobs[required_job].get("static_configs", [])
@@ -271,16 +301,18 @@ def validate_observability_bundle(base_dir: Path = OBSERVABILITY_DIR) -> dict[st
     if not dashboards_cfg.get("providers"):
         raise ValueError("Grafana dashboard provisioning must define at least one provider.")
 
-    dashboard_metrics = validate_grafana_dashboard(
-        base_dir / "grafana" / "dashboards" / "ml-ai-serving.json"
-    )
+    dashboard_metrics: list[str] = []
+    for dashboard_name in REQUIRED_DASHBOARDS:
+        dashboard_metrics.extend(
+            validate_grafana_dashboard(base_dir / "grafana" / "dashboards" / dashboard_name)
+        )
 
     compose_host = load_yaml(base_dir / "docker-compose.yml")
     if set((compose_host.get("services") or {}).keys()) != {"prometheus", "grafana"}:
         raise ValueError("docker-compose.yml must define 'prometheus' and 'grafana' services.")
 
     compose_full = load_yaml(base_dir / "docker-compose.full.yml")
-    expected_full_services = {"churn-api", "rag-api", "prometheus", "grafana"}
+    expected_full_services = {"churn-api", "rag-api", "task-api", "prometheus", "grafana"}
     if set((compose_full.get("services") or {}).keys()) != expected_full_services:
         raise ValueError(
             f"docker-compose.full.yml must define services {sorted(expected_full_services)}."
@@ -290,6 +322,7 @@ def validate_observability_bundle(base_dir: Path = OBSERVABILITY_DIR) -> dict[st
         "prometheus_jobs": len(prom_docker["scrape_configs"]),
         "prometheus_host_jobs": len(prom_host["scrape_configs"]),
         "alert_metrics_checked": len(alert_metrics),
+        "dashboards_checked": len(REQUIRED_DASHBOARDS),
         "dashboard_metrics_checked": len(dashboard_metrics),
     }
 

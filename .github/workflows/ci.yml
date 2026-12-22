@@ -35,6 +35,12 @@ jobs:
           repository: anxhicodes/artificial-intelligence-projects
           path: artificial-intelligence-projects
 
+      - name: Check out software-development-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/software-development-projects
+          path: software-development-projects
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
@@ -71,6 +77,12 @@ jobs:
         with:
           repository: anxhicodes/artificial-intelligence-projects
           path: artificial-intelligence-projects
+
+      - name: Check out software-development-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/software-development-projects
+          path: software-development-projects
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5

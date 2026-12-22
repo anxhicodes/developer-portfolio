@@ -19,7 +19,7 @@ OBSERVABILITY_DIR = Path(__file__).resolve().parent
 if str(OBSERVABILITY_DIR) not in sys.path:
     sys.path.insert(0, str(OBSERVABILITY_DIR))
 
-from validate import KNOWN_CHURN_METRICS, KNOWN_RAG_METRICS  # noqa: E402
+from validate import KNOWN_CHURN_METRICS, KNOWN_RAG_METRICS, KNOWN_TASK_API_METRICS  # noqa: E402
 
 EXPECTED_ALERT_NAMES: frozenset[str] = frozenset(
     {
@@ -30,7 +30,16 @@ EXPECTED_ALERT_NAMES: frozenset[str] = frozenset(
         "RagHighAbstentionRate",
         "RagCitationVerificationFailures",
         "RagHighP95Latency",
+        "TaskManagementApiDown",
+        "TaskApiHighServerErrorRate",
+        "TaskApiHighClientErrorRate",
+        "TaskApiHighP95Latency",
     }
+)
+
+EXPECTED_GRAFANA_DASHBOARD_UIDS: tuple[str, ...] = (
+    "ml-ai-serving-overview",
+    "task-management-api-overview",
 )
 
 _PROM_LINE_RE = re.compile(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{[^}]*\})?\s+[-+]?[0-9.eE+-]+$")
@@ -61,11 +70,14 @@ class SmokeTestReport:
     churn_batch_count: int
     rag_grounded: bool
     rag_citation_valid: bool
+    task_api_tasks_total: int
     churn_metrics_count: int
     rag_metrics_count: int
+    task_api_metrics_count: int
     prometheus_targets_up: list[str]
     prometheus_alerts_loaded: list[str]
     grafana_dashboard_uid: str
+    grafana_dashboards_verified: list[str]
 
 
 def _http_request(
@@ -210,6 +222,56 @@ def exercise_rag_api(base_url: str) -> tuple[bool, bool, set[str]]:
     return grounded, citation_valid, emitted
 
 
+def exercise_task_api(base_url: str) -> tuple[int, set[str]]:
+    """Exercise Task Management API endpoints and verify Prometheus /metrics samples."""
+    root = base_url.rstrip("/")
+    suffix = int(time.time() * 1000)
+    project = _http_json(
+        f"{root}/api/v1/projects",
+        method="POST",
+        payload={
+            "name": f"Observability Smoke {suffix}",
+            "description": "Smoke test project for Prometheus scraping",
+        },
+    )
+    project_id = project.get("id")
+    if not isinstance(project_id, int):
+        raise RuntimeError(f"Unexpected project creation payload: {project}")
+
+    task = _http_json(
+        f"{root}/api/v1/tasks",
+        method="POST",
+        payload={
+            "title": "Verify task API metrics",
+            "project_id": project_id,
+            "priority": "high",
+            "tags": ["observability"],
+        },
+    )
+    task_id = task.get("id")
+    if not isinstance(task_id, int):
+        raise RuntimeError(f"Unexpected task creation payload: {task}")
+
+    _ = _http_json(
+        f"{root}/api/v1/tasks/{task_id}/comments",
+        method="POST",
+        payload={"author": "smoke-test", "body": "Checking task_api_* metrics"},
+    )
+    stats = _http_json(f"{root}/api/v1/tasks/stats")
+    total_tasks = int(stats.get("total_tasks", 0))
+    if total_tasks < 1:
+        raise RuntimeError(f"Expected at least 1 task in /api/v1/tasks/stats, got: {stats}")
+
+    status_code, prom_text = _http_request(f"{root}/metrics")
+    if status_code != 200:
+        raise RuntimeError(f"Unexpected HTTP {status_code} from {root}/metrics")
+    emitted = parse_prometheus_metrics(prom_text)
+    missing = set(KNOWN_TASK_API_METRICS) - emitted
+    if missing:
+        raise RuntimeError(f"Task API /metrics missing expected metrics: {sorted(missing)}")
+    return total_tasks, emitted
+
+
 def verify_prometheus_targets_and_rules(
     base_url: str,
     *,
@@ -218,7 +280,7 @@ def verify_prometheus_targets_and_rules(
 ) -> tuple[list[str], list[str]]:
     """Wait until required Prometheus scrape jobs are UP and confirm all alert rules are loaded."""
     root = base_url.rstrip("/")
-    required_jobs = {"churn-predictor", "document-rag-assistant"}
+    required_jobs = {"churn-predictor", "document-rag-assistant", "task-management-api"}
     deadline = time.monotonic() + timeout_seconds
     up_jobs: list[str] = []
 
@@ -261,8 +323,8 @@ def verify_grafana_provisioning(
     *,
     username: str = "admin",
     password: str = "changeme",
-) -> str:
-    """Verify Grafana Prometheus datasource and provisioned ML & AI dashboard."""
+) -> list[str]:
+    """Verify Grafana Prometheus datasource and all provisioned portfolio dashboards."""
     root = base_url.rstrip("/")
     token = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
     headers = {"Authorization": f"Basic {token}"}
@@ -271,18 +333,22 @@ def verify_grafana_provisioning(
     if ds.get("type") != "prometheus":
         raise RuntimeError(f"Unexpected Grafana datasource payload: {ds}")
 
-    dash_payload = _http_json(f"{root}/api/dashboards/uid/ml-ai-serving-overview", headers=headers)
-    dashboard = dash_payload.get("dashboard") or {}
-    uid = str(dashboard.get("uid", ""))
-    if uid != "ml-ai-serving-overview":
-        raise RuntimeError(f"Unexpected Grafana dashboard payload: {dash_payload}")
-    return uid
+    verified_uids: list[str] = []
+    for expected_uid in EXPECTED_GRAFANA_DASHBOARD_UIDS:
+        dash_payload = _http_json(f"{root}/api/dashboards/uid/{expected_uid}", headers=headers)
+        dashboard = dash_payload.get("dashboard") or {}
+        uid = str(dashboard.get("uid", ""))
+        if uid != expected_uid:
+            raise RuntimeError(f"Unexpected Grafana dashboard payload for {expected_uid}: {dash_payload}")
+        verified_uids.append(uid)
+    return verified_uids
 
 
 def run_smoke_test(
     *,
     churn_url: str = "http://127.0.0.1:8001",
     rag_url: str = "http://127.0.0.1:8002",
+    task_url: str = "http://127.0.0.1:8003",
     prometheus_url: str = "http://127.0.0.1:9090",
     grafana_url: str = "http://127.0.0.1:3000",
     grafana_user: str = "admin",
@@ -292,16 +358,18 @@ def run_smoke_test(
     """Execute end-to-end live readiness, traffic, Prometheus scrape, and Grafana checks."""
     wait_for_http_ready(f"{churn_url.rstrip('/')}/ready", timeout_seconds=timeout_seconds)
     wait_for_http_ready(f"{rag_url.rstrip('/')}/ready", timeout_seconds=timeout_seconds)
+    wait_for_http_ready(f"{task_url.rstrip('/')}/health", timeout_seconds=timeout_seconds)
     wait_for_http_ready(f"{prometheus_url.rstrip('/')}/-/healthy", timeout_seconds=timeout_seconds)
     wait_for_http_ready(f"{grafana_url.rstrip('/')}/api/health", timeout_seconds=timeout_seconds)
 
     churn_label, batch_count, churn_metrics = exercise_churn_api(churn_url)
     rag_grounded, rag_citation_valid, rag_metrics = exercise_rag_api(rag_url)
+    task_total, task_metrics = exercise_task_api(task_url)
     targets_up, alerts_loaded = verify_prometheus_targets_and_rules(
         prometheus_url,
         timeout_seconds=min(45.0, timeout_seconds),
     )
-    dashboard_uid = verify_grafana_provisioning(
+    dashboard_uids = verify_grafana_provisioning(
         grafana_url,
         username=grafana_user,
         password=grafana_password,
@@ -313,21 +381,25 @@ def run_smoke_test(
         churn_batch_count=batch_count,
         rag_grounded=rag_grounded,
         rag_citation_valid=rag_citation_valid,
+        task_api_tasks_total=task_total,
         churn_metrics_count=len(churn_metrics),
         rag_metrics_count=len(rag_metrics),
+        task_api_metrics_count=len(task_metrics),
         prometheus_targets_up=targets_up,
         prometheus_alerts_loaded=alerts_loaded,
-        grafana_dashboard_uid=dashboard_uid,
+        grafana_dashboard_uid=dashboard_uids[0],
+        grafana_dashboards_verified=dashboard_uids,
     )
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build CLI argument parser for the live observability smoke test."""
     parser = argparse.ArgumentParser(
-        description="Verify live churn-api, rag-api, Prometheus, and Grafana observability endpoints."
+        description="Verify live churn-api, rag-api, task-api, Prometheus, and Grafana observability endpoints."
     )
     parser.add_argument("--churn-url", default="http://127.0.0.1:8001")
     parser.add_argument("--rag-url", default="http://127.0.0.1:8002")
+    parser.add_argument("--task-url", default="http://127.0.0.1:8003")
     parser.add_argument("--prometheus-url", default="http://127.0.0.1:9090")
     parser.add_argument("--grafana-url", default="http://127.0.0.1:3000")
     parser.add_argument(
@@ -348,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
     report = run_smoke_test(
         churn_url=args.churn_url,
         rag_url=args.rag_url,
+        task_url=args.task_url,
         prometheus_url=args.prometheus_url,
         grafana_url=args.grafana_url,
         grafana_user=args.grafana_user,

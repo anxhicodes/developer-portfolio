@@ -1,10 +1,10 @@
 apiVersion: 1
 
 providers:
-  - name: ml-ai-serving
+  - name: portfolio-services
     orgId: 1
-    folder: ML & AI Serving
-    folderUid: ml-ai-serving
+    folder: Portfolio Services
+    folderUid: portfolio-services
     type: file
     disableDeletion: false
     updateIntervalSeconds: 30

@@ -21,7 +21,11 @@ from smoke_test import (  # noqa: E402
     verify_prometheus_targets_and_rules,
     wait_for_http_ready,
 )
-from validate import KNOWN_CHURN_METRICS, KNOWN_RAG_METRICS  # noqa: E402
+from validate import (  # noqa: E402
+    KNOWN_CHURN_METRICS,
+    KNOWN_RAG_METRICS,
+    KNOWN_TASK_API_METRICS,
+)
 
 
 def _prom_payload(metric_names: frozenset[str]) -> str:
@@ -72,6 +76,7 @@ def _make_stub_handler(state: dict[str, int]):
                                 {"labels": {"job": "prometheus"}, "health": "up"},
                                 {"labels": {"job": "churn-predictor"}, "health": health},
                                 {"labels": {"job": "document-rag-assistant"}, "health": "up"},
+                                {"labels": {"job": "task-management-api"}, "health": "up"},
                             ]
                         },
                     },
@@ -100,6 +105,11 @@ def _make_stub_handler(state: dict[str, int]):
                 self._send_json(
                     HTTPStatus.OK,
                     {"dashboard": {"uid": "ml-ai-serving-overview"}},
+                )
+            elif self.path == "/api/dashboards/uid/task-management-api-overview":
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"dashboard": {"uid": "task-management-api-overview"}},
                 )
             else:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": self.path})
@@ -153,7 +163,12 @@ class SmokeTestRunnerTests(unittest.TestCase):
             )
             self.assertEqual(
                 up_jobs,
-                ["churn-predictor", "document-rag-assistant", "prometheus"],
+                [
+                    "churn-predictor",
+                    "document-rag-assistant",
+                    "prometheus",
+                    "task-management-api",
+                ],
             )
             self.assertEqual(set(loaded_alerts), set(EXPECTED_ALERT_NAMES))
             self.assertGreaterEqual(state["targets_calls"], 2)
@@ -161,7 +176,7 @@ class SmokeTestRunnerTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
-    def test_run_smoke_test_orchestrates_all_four_services(self) -> None:
+    def test_run_smoke_test_orchestrates_all_five_services(self) -> None:
         class ChurnStub(BaseHTTPRequestHandler):
             def log_message(self, format: str, *args: object) -> None:
                 return
@@ -226,17 +241,60 @@ class SmokeTestRunnerTests(unittest.TestCase):
                 self.end_headers()
                 self.wfile.write(body)
 
+        class TaskApiStub(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+            def do_GET(self) -> None:
+                if self.path == "/health":
+                    body = b'{"status": "ok", "database": "sqlite", "applied_migrations": ["001"]}'
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path == "/api/v1/tasks/stats":
+                    body = b'{"total_tasks": 1}'
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path == "/metrics":
+                    body = _prom_payload(KNOWN_TASK_API_METRICS).encode("utf-8")
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/plain; version=0.0.4")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+
+            def do_POST(self) -> None:
+                _ = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                if self.path == "/api/v1/projects":
+                    body = b'{"id": 1, "name": "Smoke"}'
+                elif self.path == "/api/v1/tasks":
+                    body = b'{"id": 10, "title": "Verify"}'
+                else:
+                    body = b'{"id": 100, "task_id": 10}'
+                self.send_response(HTTPStatus.CREATED)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
         prom_state = {"targets_calls": 1}
         churn_srv = ThreadingHTTPServer(("127.0.0.1", 0), ChurnStub)
         rag_srv = ThreadingHTTPServer(("127.0.0.1", 0), RagStub)
+        task_srv = ThreadingHTTPServer(("127.0.0.1", 0), TaskApiStub)
         obs_srv = ThreadingHTTPServer(("127.0.0.1", 0), _make_stub_handler(prom_state))
-        servers = [churn_srv, rag_srv, obs_srv]
+        servers = [churn_srv, rag_srv, task_srv, obs_srv]
         for srv in servers:
             threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             report = run_smoke_test(
                 churn_url=f"http://127.0.0.1:{churn_srv.server_port}",
                 rag_url=f"http://127.0.0.1:{rag_srv.server_port}",
+                task_url=f"http://127.0.0.1:{task_srv.server_port}",
                 prometheus_url=f"http://127.0.0.1:{obs_srv.server_port}",
                 grafana_url=f"http://127.0.0.1:{obs_srv.server_port}",
                 timeout_seconds=5.0,
@@ -246,9 +304,15 @@ class SmokeTestRunnerTests(unittest.TestCase):
             self.assertEqual(report.churn_batch_count, 2)
             self.assertTrue(report.rag_grounded)
             self.assertTrue(report.rag_citation_valid)
+            self.assertEqual(report.task_api_tasks_total, 1)
             self.assertEqual(report.churn_metrics_count, len(KNOWN_CHURN_METRICS))
             self.assertEqual(report.rag_metrics_count, len(KNOWN_RAG_METRICS))
+            self.assertEqual(report.task_api_metrics_count, len(KNOWN_TASK_API_METRICS))
             self.assertEqual(report.grafana_dashboard_uid, "ml-ai-serving-overview")
+            self.assertEqual(
+                report.grafana_dashboards_verified,
+                ["ml-ai-serving-overview", "task-management-api-overview"],
+            )
         finally:
             for srv in servers:
                 srv.shutdown()
