@@ -9,11 +9,35 @@ This log records real, verified engineering work completed across the portfolio.
 1. **Cross-Portfolio Maintenance**:
    - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories.
 2. **Optional Portfolio Enhancements**:
-   - Add containerization (`Dockerfile` / `docker-compose.yml`) or live benchmarking scripts for `01-customer-churn-predictor` and `01-document-rag-assistant` REST serving endpoints.
+   - Add a local observability stack (`prometheus.yml` scrape config + Grafana dashboard JSON) wired to the containerized `01-customer-churn-predictor` and `01-document-rag-assistant` `/metrics` endpoints.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 08:06 CET — Containerized Serving & Live HTTP Load Benchmarks (`01-document-rag-assistant` & `01-customer-churn-predictor` v1.2.0)
+- **Repositories**:
+  - [`anxhicodes/artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) — Released `01-document-rag-assistant` v1.2.0 (`98a4af0` on `main`) adding non-root containerization (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`), concurrent HTTP load benchmarking (`benchmark.py`, `benchmark` CLI), and CI verification.
+  - [`anxhicodes/machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) — Released `01-customer-churn-predictor` v1.2.0 (`c51154b` on `main`) adding non-root containerization (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`), concurrent HTTP load benchmarking (`benchmark.py`, `benchmark` CLI), and CI verification.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map (`v1.2 + CI` for both projects), backlog, and daily progress log.
+- **What Was Built**:
+  - Extended `artificial-intelligence-projects/01-document-rag-assistant/` (`v1.2.0`):
+    - `benchmark.py` & `cli.py`: Added `RagBenchmarkReport`, `benchmark_http_endpoint` (concurrent `ThreadPoolExecutor` HTTP load runner targeting `/ask` or `/retrieve`, loading queries from `examples/eval_queries.json` or custom JSON, computing `min`/`mean`/`p50`/`p95`/`p99`/`max` client latencies, grounding vs. abstention counts, throughput RPS, and `/metrics?format=json` server snapshots), `render_benchmark_markdown`, and the `benchmark` CLI subcommand (`--url`, `--endpoint`, `--requests`, `--concurrency`, `--retrieval-mode`, `--multi-hop`, `--top-k`, `--eval-file`, `--format`, `--output`).
+    - `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `README.md`, & `.github/workflows/ci.yml`: Added non-root `python:3.13-slim` container that idempotently indexes `examples/corpus` and runs `serve`, Compose stack with persistent `rag_indexes` volume and `/ready` healthcheck, and `rag_assistant benchmark --help` CI verification.
+    - `tests/test_benchmark.py`: Added validation and live `ThreadingHTTPServer` benchmark integration tests covering `/ask`, `/retrieve`, Markdown/JSON reports, and CLI output export.
+  - Extended `machine-learning-projects/01-customer-churn-predictor/` (`v1.2.0`):
+    - `benchmark.py` & `cli.py`: Added `BenchmarkReport`, `benchmark_http_endpoint` (concurrent `ThreadPoolExecutor` HTTP load runner targeting `/predict` or `/predict/batch` using deterministic synthetic payloads, computing `min`/`mean`/`p50`/`p95`/`p99`/`max` client latencies, throughput RPS, and `/metrics?format=json` server snapshots), `render_benchmark_markdown`, and the `benchmark` CLI subcommand (`--url`, `--requests`, `--concurrency`, `--mode`, `--batch-size`, `--seed`, `--format`, `--output`).
+    - `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `README.md`, & `.github/workflows/ci.yml`: Added non-root `python:3.13-slim` container that trains an artifact on first boot when missing and runs `serve`, Compose stack with persistent `churn_artifacts` / `churn_reports` volumes and `/ready` healthcheck, and `churn_predictor benchmark --help` CI verification.
+    - `tests/test_benchmark.py`: Added validation and live `ThreadingHTTPServer` benchmark integration tests covering `single` and `batch` modes, Markdown/JSON reports, and CLI output export.
+- **Verification**:
+  - `01-document-rag-assistant`: ran `python3 -m unittest discover -s tests -t . -v` — **15/15 tests passed** (`2.766s`).
+  - Ran `01-document-rag-assistant` live benchmark smoke test against `ThreadingHTTPServer` (`20` concurrent `/ask` requests, `concurrency=4`, `retrieval_mode=rrf`, `eval_queries.json`): `20/20` succeeded (`0.0%` error rate), `throughput=39.69 req/s`, `p50=75.667 ms`, `p95=170.188 ms`, `grounded=18`, `abstained=2`, `citation_verification.valid=20`.
+  - `01-customer-churn-predictor`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **15/15 tests passed** (`97.347s`).
+  - Ran `01-customer-churn-predictor` live benchmark smoke test against `ThreadingHTTPServer` (`20` concurrent `/predict/batch` requests, `batch_size=10`, `concurrency=4`, `logistic_regression`): `20/20` succeeded (`0.0%` error rate, `200` predictions scored), `throughput=5.88 req/s`, `p50=650.985 ms`, `p95=958.887 ms`.
+  - Verified GitHub Actions CI run `50996131527` on `anxhicodes/artificial-intelligence-projects` (`main` commit `98a4af0`) and run `50996707815` on `anxhicodes/machine-learning-projects` (`main` commit `c51154b`) both completed with `success` across Python `3.11`, `3.12`, and `3.13`.
+  - Verified clean `git status` and content hygiene across repositories (zero `.env`, secret, `.joblib`, temporary database, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Add a local Prometheus + Grafana observability configuration (`prometheus.yml` and dashboard JSON) wired to the containerized churn and RAG serving endpoints, or perform a cross-portfolio dependency/CI audit.
 
 ### 2026-12-22 07:36 CET — Document RAG Assistant REST Query Server & Prometheus/JSON Observability (`01-document-rag-assistant` v1.1.0)
 - **Repositories**:
