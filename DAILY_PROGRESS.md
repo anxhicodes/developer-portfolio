@@ -7,13 +7,33 @@ This log records real, verified engineering work completed across the portfolio.
 ## Backlog & Next Priority Tasks
 
 1. **Cross-Portfolio Maintenance**:
-   - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories.
+   - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories and the `developer-portfolio` observability suite.
 2. **Optional Portfolio Enhancements**:
-   - Add a local observability stack (`prometheus.yml` scrape config + Grafana dashboard JSON) wired to the containerized `01-customer-churn-predictor` and `01-document-rag-assistant` `/metrics` endpoints.
+   - Add live container smoke tests in CI (`docker compose` build + healthcheck + `/metrics` scrape check) or expand portfolio dashboards with pipeline/API metrics.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 08:15 CET — Local Prometheus & Grafana Observability Stack + Portfolio CI (`developer-portfolio`)
+- **Repositories**:
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Added `observability/` (Prometheus scrape configs, alert rules, Grafana provisioning & 18-panel dashboard, Compose stacks, offline contract validator, `unittest` suite), Python 3.11–3.13 GitHub Actions CI (`.github/workflows/ci.yml`), and updated `README.md` + `DAILY_PROGRESS.md`.
+- **What Was Built**:
+  - `observability/prometheus/`:
+    - `prometheus.yml` & `prometheus.host.yml`: Configured `10s` `/metrics` scraping for `churn-predictor` (`01-customer-churn-predictor`) and `document-rag-assistant` (`01-document-rag-assistant`) across both unified Docker-network (`churn-api:8000`, `rag-api:8000`) and host-exposed (`host.docker.internal:8001`, `host.docker.internal:8002`) setups.
+    - `alerts.yml`: Added 7 Prometheus alerting rules covering service reachability (`ChurnPredictorDown`, `RagAssistantDown`), churn inference errors and p95 latency (`ChurnInferenceHighErrorRate`, `ChurnInferenceHighP95Latency`), and RAG abstention rate, citation verification failures, and p95 latency (`RagHighAbstentionRate`, `RagCitationVerificationFailures`, `RagHighP95Latency`).
+  - `observability/grafana/`:
+    - `provisioning/datasources/prometheus.yml` & `provisioning/dashboards/dashboards.yml`: Auto-provisioned the Prometheus datasource (`uid: prometheus`) and dashboard folder (`ML & AI Serving`).
+    - `dashboards/ml-ai-serving.json`: Built an 18-panel Grafana dashboard (`ml-ai-serving-overview`, `schemaVersion: 39`) tracking service status, uptime, RAG index corpus inventory, per-route HTTP request rates, `histogram_quantile` p50/p95 latencies, churn prediction labels/risk tiers/mean probability, and RAG retrieval modes, multi-hop queries, grounding, citation verification, synthesis modes, and confidence.
+  - `observability/docker-compose.yml`, `docker-compose.full.yml`, `.env.example`, & `README.md`: Added standalone Prometheus + Grafana Compose configuration (`:9090`, `:3000`), a full 4-service Compose stack wiring `churn-api` (`:8001`) and `rag-api` (`:8002`) alongside Prometheus and Grafana, environment template, and documentation.
+  - `observability/validate.py`, `observability/tests/test_observability.py`, & `.github/workflows/ci.yml`: Added YAML/JSON schema, grid-bounds, PromQL delimiter, alert-rule, and metric-contract validation plus Python 3.11–3.13 GitHub Actions CI.
+- **Verification**:
+  - Audited all 6 domain repositories (`software-development-projects`, `python-data-science`, `data-engineering-projects`, `machine-learning-projects`, `artificial-intelligence-projects`, `ai-automation-lab`): verified clean `main` git trees and consistent Python `3.11`–`3.13` CI workflows.
+  - Ran `python3 observability/validate.py`: `status=ok`, `prometheus_jobs=3`, `prometheus_host_jobs=3`, `alert_metrics_checked=7`, `dashboard_metrics_checked=25`.
+  - Ran `python3 -m unittest discover -s observability/tests -t observability -v` — **5/5 tests passed** (`0.450s`), including live cross-check against `InferenceMetricsRegistry.render_prometheus()` and `RagMetricsRegistry.render_prometheus()` from the sibling ML and AI repositories.
+  - Verified clean `git status` and content hygiene (zero `.env`, secret, `.db`, `GEMINI.md`, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Run `docker compose -f observability/docker-compose.full.yml up --build -d` on a Docker host to inspect live Grafana panels under benchmark load, or add Compose CI smoke validation.
 
 ### 2026-12-22 08:06 CET — Containerized Serving & Live HTTP Load Benchmarks (`01-document-rag-assistant` & `01-customer-churn-predictor` v1.2.0)
 - **Repositories**:

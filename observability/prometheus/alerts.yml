@@ -1,0 +1,74 @@
+groups:
+  - name: churn-predictor-serving
+    rules:
+      - alert: ChurnPredictorDown
+        expr: up{job="churn-predictor"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: 01-customer-churn-predictor
+        annotations:
+          summary: Customer Churn Predictor API target is unreachable
+          description: Prometheus has not been able to scrape /metrics from churn-predictor for over 1 minute.
+
+      - alert: ChurnInferenceHighErrorRate
+        expr: increase(churn_inference_errors_total[5m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: 01-customer-churn-predictor
+        annotations:
+          summary: Elevated churn inference errors detected
+          description: More than 5 validation or internal errors occurred in churn-predictor over the last 5 minutes.
+
+      - alert: ChurnInferenceHighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(churn_inference_request_duration_ms_bucket[5m])) by (le)) > 500
+        for: 3m
+        labels:
+          severity: warning
+          service: 01-customer-churn-predictor
+        annotations:
+          summary: Churn inference p95 latency exceeds 500ms
+          description: The 95th percentile HTTP request duration for churn-predictor has exceeded 500ms for 3 minutes.
+
+  - name: document-rag-assistant-serving
+    rules:
+      - alert: RagAssistantDown
+        expr: up{job="document-rag-assistant"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: 01-document-rag-assistant
+        annotations:
+          summary: Document RAG Assistant API target is unreachable
+          description: Prometheus has not been able to scrape /metrics from document-rag-assistant for over 1 minute.
+
+      - alert: RagHighAbstentionRate
+        expr: sum(rate(rag_answers_total{grounded="false"}[5m])) / clamp_min(sum(rate(rag_answers_total[5m])), 1) > 0.4
+        for: 5m
+        labels:
+          severity: warning
+          service: 01-document-rag-assistant
+        annotations:
+          summary: High RAG abstention rate (>40%)
+          description: More than 40% of recent /ask responses abstained rather than returning a grounded answer.
+
+      - alert: RagCitationVerificationFailures
+        expr: increase(rag_citation_verifications_total{valid="false"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: 01-document-rag-assistant
+        annotations:
+          summary: RAG citation verification failure detected
+          description: One or more synthesized answers failed inline citation verification in the last 5 minutes.
+
+      - alert: RagHighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(rag_request_duration_ms_bucket[5m])) by (le)) > 750
+        for: 3m
+        labels:
+          severity: warning
+          service: 01-document-rag-assistant
+        annotations:
+          summary: Document RAG Assistant p95 latency exceeds 750ms
+          description: The 95th percentile HTTP request duration for document-rag-assistant has exceeded 750ms for 3 minutes.
