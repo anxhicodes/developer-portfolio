@@ -7,13 +7,31 @@ This log records real, verified engineering work completed across the portfolio.
 ## Backlog & Next Priority Tasks
 
 1. **Cross-Portfolio Serving & Observability Enhancements**:
-   - Add a lightweight FastAPI/REST inference endpoint and Prometheus/JSON metrics wrapper for `01-customer-churn-predictor` (`machine-learning-projects`) or `01-document-rag-assistant` (`artificial-intelligence-projects`).
+   - Add a lightweight REST inference/query endpoint and Prometheus/JSON metrics wrapper for `01-document-rag-assistant` (`artificial-intelligence-projects`) (completed for `01-customer-churn-predictor` in `v1.1.0`).
 2. **Cross-Portfolio Maintenance**:
    - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 07:13 CET — Customer Churn Predictor REST Serving & Prometheus/JSON Observability (`01-customer-churn-predictor` v1.1.0)
+- **Repositories**:
+  - [`anxhicodes/machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) — Released `01-customer-churn-predictor` v1.1.0 (`0f5e529` on `main`) adding a multi-threaded REST inference server, Prometheus v0.0.4 + JSON observability metrics registry, optional FastAPI ASGI adapter, `serve` CLI subcommand, and Python 3.11–3.13 CI verification.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map (`01-customer-churn-predictor` v1.1 + CI), backlog, and daily progress log.
+- **What Was Built**:
+  - Extended `machine-learning-projects/01-customer-churn-predictor/` (`v1.1.0`):
+    - `metrics.py`: Added thread-safe `InferenceMetricsRegistry` tracking uptime, per-route/status HTTP request counts, latency histogram buckets (`5ms`–`1000ms`, `+Inf`) + `p50`/`p95`/`max` summary statistics, churn label counts, risk-tier distributions (`low`/`medium`/`high`), running mean predicted probability, batch request sizing, and validation/internal error counters with both JSON `snapshot()` and Prometheus v0.0.4 `render_prometheus()` exporters.
+    - `serving.py` & `predict.py`: Added `ChurnPredictor.metadata`, threshold bounds validation (`0.0 <= threshold <= 1.0`), framework-agnostic `ChurnServingApp` (`GET /health`, `GET /ready`, `GET /metrics` [Prometheus or `?format=json`], `POST /predict`, `POST /predict/batch` with batch-size and payload-byte bounds and `400`/`404`/`405`/`413`/`422` error mapping), `create_http_server` / `serve_http`, and optional `create_fastapi_app()` adapter.
+    - `cli.py`, `__init__.py`, `pyproject.toml`, `README.md`, & `.github/workflows/ci.yml`: Added `serve` CLI subcommand (`--artifact`, `--host`, `--port`, `--max-batch-size`), bumped package version to `1.1.0`, updated documentation, and added `python -m churn_predictor serve --help` verification to CI.
+    - `tests/test_serving.py`: Added unit and live `ThreadingHTTPServer` HTTP integration tests covering Prometheus and JSON metrics formatting, `/health`, `/ready`, `/predict`, `/predict/batch`, and error-status validation.
+- **Verification**:
+  - `01-customer-churn-predictor`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **13/13 tests passed** (`33.093s`).
+  - Verified `churn_predictor.cli.main(['serve', '--help'])` CLI entrypoint output cleanly.
+  - Verified GitHub Actions CI run `50987906158` on `anxhicodes/machine-learning-projects` (`main` commit `0f5e529`) completed with `success` across Python `3.11`, `3.12`, and `3.13`.
+  - Verified clean `git status` and content hygiene across repositories (zero `.env`, secret, `.joblib`, temporary database, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Add a lightweight REST query endpoint and Prometheus/JSON observability wrapper for `01-document-rag-assistant` (`artificial-intelligence-projects`), or audit cross-portfolio Python 3.11–3.13 CI workflows and dependency alignment.
 
 ### 2026-12-22 07:03 CET — Data Pipeline Incident Triage v1.0 Complete & Verified on CI (`02-data-pipeline-incident-triage` v1.0.0)
 - **Repositories**:
