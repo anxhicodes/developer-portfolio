@@ -18,8 +18,22 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
 
     steps:
-      - name: Check out repository
+      - name: Check out developer-portfolio
         uses: actions/checkout@v4
+        with:
+          path: developer-portfolio
+
+      - name: Check out machine-learning-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/machine-learning-projects
+          path: machine-learning-projects
+
+      - name: Check out artificial-intelligence-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/artificial-intelligence-projects
+          path: artificial-intelligence-projects
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -30,7 +44,56 @@ jobs:
         run: pip install pyyaml
 
       - name: Validate Prometheus, Compose, and Grafana configs
-        working-directory: observability
+        working-directory: developer-portfolio/observability
         run: |
           python validate.py
           python -m unittest discover -s tests -t . -v
+
+  compose-smoke-test:
+    name: Live Container Observability Smoke Test
+    runs-on: ubuntu-latest
+    needs: observability-validation
+
+    steps:
+      - name: Check out developer-portfolio
+        uses: actions/checkout@v4
+        with:
+          path: developer-portfolio
+
+      - name: Check out machine-learning-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/machine-learning-projects
+          path: machine-learning-projects
+
+      - name: Check out artificial-intelligence-projects
+        uses: actions/checkout@v4
+        with:
+          repository: anxhicodes/artificial-intelligence-projects
+          path: artificial-intelligence-projects
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Build and start full observability stack
+        working-directory: developer-portfolio/observability
+        run: docker compose -f docker-compose.full.yml up -d --build --wait
+
+      - name: Run live HTTP, Prometheus, and Grafana smoke tests
+        working-directory: developer-portfolio/observability
+        run: python smoke_test.py --timeout-seconds 120
+
+      - name: Capture Compose logs on failure
+        if: failure()
+        working-directory: developer-portfolio/observability
+        run: docker compose -f docker-compose.full.yml logs --no-color --tail=120
+
+      - name: Tear down Compose stack
+        if: always()
+        working-directory: developer-portfolio/observability
+        run: docker compose -f docker-compose.full.yml down -v

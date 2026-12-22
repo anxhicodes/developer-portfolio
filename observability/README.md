@@ -21,6 +21,7 @@ observability/
 ├── .env.example
 ├── docker-compose.yml                         # Prometheus + Grafana scraping host-exposed APIs
 ├── docker-compose.full.yml                    # Full 4-service stack (requires sibling repos)
+├── smoke_test.py                              # Live HTTP, /metrics, Prometheus & Grafana smoke test
 ├── validate.py                                # Offline config, alert, and PromQL metric validator
 ├── prometheus/
 │   ├── prometheus.yml                         # Docker-network scrape targets (churn-api, rag-api)
@@ -33,7 +34,8 @@ observability/
 │       ├── dashboards/dashboards.yml
 │       └── datasources/prometheus.yml
 └── tests/
-    └── test_observability.py                  # Automated schema, PromQL, and live contract tests
+    ├── test_observability.py                  # Automated schema, PromQL, and live contract tests
+    └── test_smoke_test.py                     # Unit and stub-server tests for smoke_test.py
 ```
 
 ## Quickstart
@@ -105,4 +107,10 @@ Run the offline configuration, alert-rule, and PromQL contract checks:
 ```bash
 python3 validate.py
 python3 -m unittest discover -s tests -t . -v
+```
+
+When the full Compose stack is running locally, verify live inference/RAG requests, `/metrics` scrapes, Prometheus targets/rules, and Grafana provisioning end-to-end:
+
+```bash
+python3 smoke_test.py --timeout-seconds 120
 ```

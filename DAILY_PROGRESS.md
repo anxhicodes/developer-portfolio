@@ -9,11 +9,37 @@ This log records real, verified engineering work completed across the portfolio.
 1. **Cross-Portfolio Maintenance**:
    - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories and the `developer-portfolio` observability suite.
 2. **Optional Portfolio Enhancements**:
-   - Add live container smoke tests in CI (`docker compose` build + healthcheck + `/metrics` scrape check) or expand portfolio dashboards with pipeline/API metrics.
+   - Expand `observability/` dashboards and Prometheus scrape targets to include `02-task-management-api` (`/metrics`) alongside the ML and AI serving endpoints, or explore new Level 4 capstone projects.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 08:38 CET — Task API Observability & Python 3.11–3.13 Matrix + Compose CI Smoke Tests (`02-task-management-api` v1.1.0 & `developer-portfolio`)
+- **Repositories**:
+  - [`anxhicodes/software-development-projects`](https://github.com/anxhicodes/software-development-projects) — Released `02-task-management-api` v1.1.0 (`d7d105c` on `main`) adding Prometheus v0.0.4 + JSON `/metrics` observability, container `HEALTHCHECK`, and a Python 3.11–3.13 SQLite CI matrix alongside PostgreSQL 16 integration tests.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Added `observability/smoke_test.py`, `observability/tests/test_smoke_test.py`, live Compose CI smoke testing in `.github/workflows/ci.yml`, and updated `README.md` + `DAILY_PROGRESS.md`.
+- **What Was Built**:
+  - Extended `software-development-projects/02-task-management-api/` (`v1.1.0`):
+    - `metrics.py`, `repository.py`, & `app.py`: Added thread-safe `ApiMetricsRegistry`, HTTP timing middleware normalizing FastAPI route templates (`/api/v1/tasks/{task_id}`), live database inventory queries (`get_observability_inventory`), and `GET /metrics` (Prometheus v0.0.4 text exposition and `?format=json` snapshot tracking request rates, latency histogram buckets, client/server errors, project archive counts, task status counts, overdue tasks, tags, and comments).
+    - `Dockerfile`, `pyproject.toml`, `__init__.py`, `README.md`, & `.github/workflows/ci.yml`: Added container `HEALTHCHECK`, bumped version to `1.1.0`, and aligned `task-management-api` CI across Python `3.11`, `3.12`, and `3.13` (SQLite matrix) plus PostgreSQL 16 integration testing.
+    - `tests/test_metrics_and_observability.py`: Added unit and FastAPI `TestClient` integration tests covering `ApiMetricsRegistry`, route-template cardinality control, 4xx error counting, and live database inventory metrics.
+  - Extended `developer-portfolio/observability/` & `.github/workflows/ci.yml`:
+    - `smoke_test.py`: Added standard-library live observability smoke test runner polling `/ready` / `/-/healthy` / `/api/health`, sending real `POST /predict`, `POST /predict/batch`, `POST /retrieve`, and `POST /ask` traffic, validating Prometheus `/metrics` sample coverage (`KNOWN_CHURN_METRICS`, `KNOWN_RAG_METRICS`), verifying Prometheus `/api/v1/targets` UP state and `/api/v1/rules` alert loading, and confirming Grafana datasource & `ml-ai-serving-overview` dashboard provisioning.
+    - `tests/test_smoke_test.py`: Added unit and local `ThreadingHTTPServer` stub integration tests covering metric parsing, target polling, multi-service orchestration, and timeout failure handling.
+    - `.github/workflows/ci.yml`: Checked out sibling ML and AI repositories in `observability-validation` (Python 3.11–3.13) so live metric-contract checks execute on every run, and added `compose-smoke-test` (`docker compose -f docker-compose.full.yml up -d --build --wait` + `python smoke_test.py --timeout-seconds 120` + cleanup).
+- **Verification**:
+  - `02-task-management-api`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **11/11 tests passed** (`6.497s`).
+  - `01-personal-finance-tracker`: ran `python3 -m unittest discover -s tests -t . -v` — **30/30 tests passed** (`0.644s`).
+  - `01-exploratory-data-analysis-toolkit`: ran `python3 -m unittest discover -s tests -t . -v` — **15/15 tests passed** (`0.301s`).
+  - `01-weather-etl-pipeline` & `02-analytics-warehouse-pipeline`: ran `python3 -m unittest discover -s tests -t . -v` — **12/12 tests passed** (`0.341s`) and **6/6 tests passed** (`0.828s`).
+  - `01-customer-churn-predictor`: ran `.venv/bin/python -m unittest discover -s tests -t . -v` — **15/15 tests passed** (`106.842s`).
+  - `01-document-rag-assistant`: ran `python3 -m unittest discover -s tests -t . -v` — **15/15 tests passed** (`2.795s`).
+  - `01-automated-code-and-data-ops-agent` & `02-data-pipeline-incident-triage`: ran `python3 -m unittest discover -s tests -t . -v` — **12/12 tests passed** (`1.958s`) and **13/13 tests passed** (`1.516s`).
+  - `developer-portfolio/observability`: ran `python3 observability/validate.py` (`status=ok`, `prometheus_jobs=3`, `prometheus_host_jobs=3`, `alert_metrics_checked=7`, `dashboard_metrics_checked=25`) and `python3 -m unittest discover -s observability/tests -t observability -v` — **9/9 tests passed** (`1.651s`).
+  - Verified clean `git status` and content hygiene across modified repositories (zero `.env`, secret, temporary `.db`, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Wire `02-task-management-api` (`task-api:8000/metrics`) into a dedicated Grafana dashboard or verify the live `compose-smoke-test` GitHub Actions run on `developer-portfolio`.
 
 ### 2026-12-22 08:15 CET — Local Prometheus & Grafana Observability Stack + Portfolio CI (`developer-portfolio`)
 - **Repositories**:
