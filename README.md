@@ -18,7 +18,7 @@ Repositories are created progressively as real projects are built—no empty pla
 | **Data Engineering** | [`data-engineering-projects`](https://github.com/anxhicodes/data-engineering-projects) | Complete | [![CI](https://github.com/anxhicodes/data-engineering-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/data-engineering-projects/actions/workflows/ci.yml) | Project #1 (`01-weather-etl-pipeline` v1.0 + CI) & Project #2 (`02-analytics-warehouse-pipeline` v1.0 + CI) Complete |
 | **Machine Learning** | [`machine-learning-projects`](https://github.com/anxhicodes/machine-learning-projects) | Complete | [![CI](https://github.com/anxhicodes/machine-learning-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/machine-learning-projects/actions/workflows/ci.yml) | Project #1 Complete (`01-customer-churn-predictor` v1.0 + CI) |
 | **Artificial Intelligence** | [`artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) | Complete | [![CI](https://github.com/anxhicodes/artificial-intelligence-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/artificial-intelligence-projects/actions/workflows/ci.yml) | Project #1 Complete (`01-document-rag-assistant` v1.0 + CI) |
-| **AI Automation** | [`ai-automation-lab`](https://github.com/anxhicodes/ai-automation-lab) | Active | [![CI](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml) | Project #1 Complete (`01-automated-code-and-data-ops-agent` v1.0 + CI); Project #2 Active (`02-data-pipeline-incident-triage` v0.1 + CI) |
+| **AI Automation** | [`ai-automation-lab`](https://github.com/anxhicodes/ai-automation-lab) | Complete | [![CI](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/anxhicodes/ai-automation-lab/actions/workflows/ci.yml) | Project #1 (`01-automated-code-and-data-ops-agent` v1.0 + CI) & Project #2 (`02-data-pipeline-incident-triage` v1.0 + CI) Complete |
 
 ---
 
@@ -53,6 +53,7 @@ Focus: orchestration, observability, model serving, retrieval-augmented generati
 Focus: multi-step AI automation, safety guardrails, CI/CD, testing reliability, and end-to-end system design.
 - **AI Automation (`ai-automation-lab`)**:
   - `01-automated-code-and-data-ops-agent` — Guardrailed automation workflows combining structured tool calls, validation gates, reporting, and reproducible test harnesses.
+  - `02-data-pipeline-incident-triage` — Structured log/metric anomaly correlator, BM25 + signal runbook matcher, guardrailed remediation runner with bounded retries and verification checks, SQLite lifecycle audit ledger, and triage benchmark harness.
 
 ---
 
