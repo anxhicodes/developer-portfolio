@@ -6,14 +6,32 @@ This log records real, verified engineering work completed across the portfolio.
 
 ## Backlog & Next Priority Tasks
 
-1. **Cross-Portfolio Serving & Observability Enhancements**:
-   - Add a lightweight REST inference/query endpoint and Prometheus/JSON metrics wrapper for `01-document-rag-assistant` (`artificial-intelligence-projects`) (completed for `01-customer-churn-predictor` in `v1.1.0`).
-2. **Cross-Portfolio Maintenance**:
+1. **Cross-Portfolio Maintenance**:
    - Keep dependency definitions, Python 3.11–3.13 CI matrices, and documentation examples aligned across all 6 domain repositories.
+2. **Optional Portfolio Enhancements**:
+   - Add containerization (`Dockerfile` / `docker-compose.yml`) or live benchmarking scripts for `01-customer-churn-predictor` and `01-document-rag-assistant` REST serving endpoints.
 
 ---
 
 ## Log Entries
+
+### 2026-12-22 07:36 CET — Document RAG Assistant REST Query Server & Prometheus/JSON Observability (`01-document-rag-assistant` v1.1.0)
+- **Repositories**:
+  - [`anxhicodes/artificial-intelligence-projects`](https://github.com/anxhicodes/artificial-intelligence-projects) — Released `01-document-rag-assistant` v1.1.0 (`37c7532` on `main`) adding a multi-threaded REST query server, Prometheus v0.0.4 + JSON observability metrics registry, optional FastAPI ASGI adapter, `serve` CLI subcommand, and Python 3.11–3.13 CI verification.
+  - [`anxhicodes/developer-portfolio`](https://github.com/anxhicodes/developer-portfolio) — Updated Repository Map (`01-document-rag-assistant` v1.1 + CI), backlog, and daily progress log.
+- **What Was Built**:
+  - Extended `artificial-intelligence-projects/01-document-rag-assistant/` (`v1.1.0`):
+    - `metrics.py`: Added thread-safe `RagMetricsRegistry` tracking uptime, per-route/status HTTP request counts, latency histogram buckets (`5ms`–`1000ms`, `+Inf`) + `p50`/`p95`/`max` summary statistics, retrieval/ask query counts by retrieval mode (`weighted`/`rrf`), multi-hop query counts, retrieved chunk totals, grounding vs. abstention counts, citation verification outcomes, synthesis mode counts (`extractive`/`http_chat`/`extractive_fallback`), mean confidence, and validation/internal error counters with both JSON `snapshot()` and Prometheus v0.0.4 `render_prometheus()` exporters.
+    - `serving.py`: Added framework-agnostic `RagServingApp` (`GET /health`, `GET /ready`, `GET /stats`, `GET /metrics` [Prometheus or `?format=json`], `POST /retrieve`, `POST /ask` with payload-byte, question-length, and `top_k` bounds plus `400`/`404`/`405`/`413` error mapping), `create_http_server`, `serve_http`, and optional `create_fastapi_app()` ASGI adapter.
+    - `cli.py`, `__init__.py`, `pyproject.toml`, `README.md`, & `.github/workflows/ci.yml`: Added `serve` CLI subcommand (`--host`, `--port`, `--retrieval-mode`, `--top-k`, `--min-score`, `--use-remote-synthesis`, `--max-payload-bytes`), bumped package version to `1.1.0`, updated documentation, and added `python -m rag_assistant serve --help` verification to CI.
+    - `tests/test_serving.py`: Added unit and live `ThreadingHTTPServer` HTTP integration tests covering Prometheus and JSON metrics formatting, `/health`, `/ready`, `/stats`, `/retrieve`, `/ask` (multi-hop, remote synthesis, and abstention), and error-status validation.
+- **Verification**:
+  - `01-document-rag-assistant`: ran `python3 -m unittest discover -s tests -t . -v` — **13/13 tests passed** (`0.946s`).
+  - Verified `rag_assistant.cli.main(['serve', '--help'])` CLI entrypoint output cleanly.
+  - Verified GitHub Actions CI run `50991763635` on `anxhicodes/artificial-intelligence-projects` (`main` commit `37c7532`) completed with `success` across Python `3.11`, `3.12`, and `3.13`.
+  - Verified clean `git status` and content hygiene across repositories (zero `.env`, secret, temporary database, or untracked artifacts staged or committed).
+- **Next Recommended Task**:
+  - Audit cross-portfolio Python 3.11–3.13 CI workflows, dependency definitions, and documentation examples across all 6 domain repositories, or add containerized deployment configs for the RAG and Churn serving endpoints.
 
 ### 2026-12-22 07:13 CET — Customer Churn Predictor REST Serving & Prometheus/JSON Observability (`01-customer-churn-predictor` v1.1.0)
 - **Repositories**:
