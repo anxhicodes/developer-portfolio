@@ -5,10 +5,12 @@ from __future__ import annotations
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import sys
 import threading
 import unittest
+from unittest.mock import patch
 
 OBSERVABILITY_DIR = Path(__file__).resolve().parents[1]
 if str(OBSERVABILITY_DIR) not in sys.path:
@@ -325,6 +327,22 @@ class SmokeTestRunnerTests(unittest.TestCase):
                 timeout_seconds=0.2,
                 poll_interval=0.05,
             )
+
+    def test_loopback_requests_bypass_ambient_http_proxy(self) -> None:
+        state = {"targets_calls": 0}
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _make_stub_handler(state))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with patch.dict(os.environ, {"HTTP_PROXY": "http://127.0.0.1:1", "NO_PROXY": ""}):
+                body = wait_for_http_ready(
+                    f"http://127.0.0.1:{server.server_port}/ready",
+                    timeout_seconds=2.0,
+                    poll_interval=0.05,
+                )
+                self.assertEqual(json.loads(body), {"status": "ok"})
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

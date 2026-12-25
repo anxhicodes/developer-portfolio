@@ -13,6 +13,7 @@ import sys
 import time
 from typing import Any
 import urllib.error
+import urllib.parse
 import urllib.request
 
 OBSERVABILITY_DIR = Path(__file__).resolve().parent
@@ -80,6 +81,17 @@ class SmokeTestReport:
     grafana_dashboards_verified: list[str]
 
 
+_LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "localhost", "::1", "0.0.0.0"})
+
+
+def _open_url(req: urllib.request.Request, *, timeout: float) -> Any:
+    """Open a URL, bypassing ambient HTTP proxies for loopback targets."""
+    host = (urllib.parse.urlsplit(req.full_url).hostname or "").lower()
+    if host in _LOOPBACK_HOSTS:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
 def _http_request(
     url: str,
     *,
@@ -96,7 +108,7 @@ def _http_request(
         req_headers.setdefault("Content-Type", "application/json")
     req = urllib.request.Request(url, data=data, method=method, headers=req_headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+        with _open_url(req, timeout=timeout_seconds) as resp:
             return int(resp.status), resp.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
